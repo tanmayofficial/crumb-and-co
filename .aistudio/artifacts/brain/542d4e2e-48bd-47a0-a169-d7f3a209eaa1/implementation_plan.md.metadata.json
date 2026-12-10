@@ -1,0 +1,6 @@
+{
+  "summary": "Implementation plan to prioritize DATABASE_URL for Supabase Shared Pooler (port 6543) with automatic Cloud SQL fallback, add a one-command database setup and seed command, and update the deployment guide.",
+  "updatedAt": "2026-12-10T14:04:57.110902769Z",
+  "requestFeedback": true,
+  "userFacing": true
+}

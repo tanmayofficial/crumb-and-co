@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-canvas: #FCF8F4;
+  --color-surface: #FFFFFF;
+  --color-surface-warm: #F5ECE4;
+  --color-blush: #FBE9EE;
+  --color-ink: #341F16;
+  --color-ink-muted: #755E53;
+  --color-hairline: #EAE0D6;
+  --color-rose: #D9556F;
+  --color-rose-hover: #BF415A;
+  --color-cocoa: #5B3828;
+  --color-cocoa-deep: #3A2218;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    scroll-behavior: smooth;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+}
+
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-seal-spin {
+  animation: spin-slow 24s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-seal-spin {
+    animation: none;
+  }
+}
