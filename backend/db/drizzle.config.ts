@@ -14,8 +14,8 @@ if (!user) throw new Error('SQL_ADMIN_USER must be set in environment variables.
 if (!password) throw new Error('SQL_ADMIN_PASSWORD must be set in environment variables.');
 
 export default defineConfig({
-  schema: './src/db/schema.ts',
-  out: './drizzle',
+  schema: './backend/db/schema.ts',
+  out: './backend/db/drizzle',
   dialect: 'postgresql',
   schemaFilter: ['public'],
   dbCredentials: {

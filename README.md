@@ -1,20 +1,15 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Crumb & Co.
 
-# Run and deploy your AI Studio app
+Crumb & Co. is a React storefront backed by an Express API and PostgreSQL.
 
-This contains everything you need to run your app locally.
+## Project Structure
 
-View your app in AI Studio: https://ai.studio/apps/c6c5ca98-f975-4f90-9bd4-0485165551f7
+- `frontend/` contains the React application, static assets, and Vite configuration.
+- `backend/` contains the Express API, database schema, repositories, and setup scripts.
+- Root configuration and `package.json` provide shared tooling and project commands.
 
 ## Run Locally
 
-**Prerequisites:**  Node.js
+Install dependencies with `npm install`, configure the database using `.env.example`, then start the combined storefront and API with `npm run dev`.
 
-
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+The frontend and API can also be started separately with `npm run dev:client` and `npm run dev:server`.

@@ -23,8 +23,8 @@ Deploy **Crumb & Co.** for **$0/month** using:
      npm run db:setup
      ```
    - **Option 2 — Supabase SQL Editor (browser only):**
-     1. Open **SQL Editor** → **New query**, paste `server/db/supabase_schema.sql`, and click **Run**.
-     2. Open **New query**, paste `server/db/supabase_seed.sql`, and click **Run**.
+   1. Open **SQL Editor** → **New query**, paste `backend/db/supabase_schema.sql`, and click **Run**.
+   2. Open **New query**, paste `backend/db/supabase_seed.sql`, and click **Run**.
 
 > **How connection priority works:** Whenever `DATABASE_URL` is set (in `.env`, Render Environment Variables, or AI Studio Secrets), the backend automatically connects to Supabase over TLS on port `6543`. When `DATABASE_URL` is empty, it automatically falls back to AI Studio's built-in Cloud SQL (`SQL_*` variables).
 

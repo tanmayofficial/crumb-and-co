@@ -1,6 +1,6 @@
 import { asc, eq, inArray } from 'drizzle-orm';
-import { db } from '../../src/db/index.js';
-import { cakes } from '../../src/db/schema.js';
+import { db } from './index.js';
+import { cakes } from './schema.js';
 
 function mapCakeRow(row) {
   return {

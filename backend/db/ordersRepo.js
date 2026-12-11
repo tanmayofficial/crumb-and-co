@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { asc, desc, eq, inArray } from 'drizzle-orm';
-import { db } from '../../src/db/index.js';
-import { cakes, orderItems, orders } from '../../src/db/schema.js';
+import { db } from './index.js';
+import { cakes, orderItems, orders } from './schema.js';
 import { AppError, formatIndianPhone } from '../lib/phone.js';
 
 const ALLOWED_FULFILLMENT = new Set(['PICKUP', 'DELIVERY']);

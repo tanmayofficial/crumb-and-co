@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Pool } from 'pg';
-import { resolvePoolConfig } from '../../src/db/index.js';
+import { resolvePoolConfig } from './index.js';
 import { SEED_CAKES } from './seedData.js';
 
 const __filename = fileURLToPath(import.meta.url);
