@@ -1,9 +1,30 @@
 import cors from 'cors';
 import express from 'express';
-import { loadServerEnv } from './config/env.js';
+import { loadServerEnv, normalizeOrigin } from './config/env.js';
 import { cakesRouter } from './routes/cakes.js';
 import { healthRouter } from './routes/health.js';
 import { ordersRouter } from './routes/orders.js';
+
+function isAllowedConfiguredOrigin(origin, allowedOrigins) {
+  const normalizedOrigin = normalizeOrigin(origin);
+
+  return allowedOrigins.some((allowedOrigin) => {
+    const normalizedAllowedOrigin = normalizeOrigin(allowedOrigin);
+    if (normalizedAllowedOrigin === normalizedOrigin) return true;
+
+    if (normalizedAllowedOrigin.startsWith('*.')) {
+      try {
+        const wildcardHost = normalizedAllowedOrigin.slice(2);
+        const requestHost = new URL(normalizedOrigin).host.toLowerCase();
+        return requestHost === wildcardHost || requestHost.endsWith(`.${wildcardHost}`);
+      } catch {
+        return false;
+      }
+    }
+
+    return false;
+  });
+}
 
 function isSameOriginRequest(req, origin) {
   if (!origin) return true;
@@ -35,7 +56,7 @@ export function createApiApp() {
       const isAllowed =
         !origin ||
         isSameOriginRequest(req, origin) ||
-        env.allowedOrigins.includes(origin);
+        isAllowedConfiguredOrigin(origin, env.allowedOrigins);
 
       if (isAllowed) {
         callback(null, {

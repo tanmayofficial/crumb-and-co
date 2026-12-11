@@ -1,17 +1,36 @@
 import 'dotenv/config';
 
+export function normalizeOrigin(rawOrigin) {
+  const trimmed = String(rawOrigin ?? '').trim();
+  if (!trimmed) return '';
+  if (trimmed.startsWith('*.')) return trimmed.toLowerCase();
+
+  try {
+    const url = new URL(trimmed);
+    return `${url.protocol}//${url.host}`.toLowerCase();
+  } catch {
+    return trimmed.replace(/\/$/, '').toLowerCase();
+  }
+}
+
 function parseOrigins(rawOrigins, appUrl) {
-  const defaults = ['http://localhost:3000', 'http://localhost:5173'];
+  const defaults = [
+    'http://localhost:3000',
+    'http://localhost:5173',
+    'https://crumb-and-co-frontend.vercel.app',
+  ];
   const configured = (rawOrigins ?? '')
     .split(',')
-    .map((origin) => origin.trim())
+    .map(normalizeOrigin)
     .filter(Boolean);
 
-  if (appUrl && appUrl.trim()) {
-    configured.push(appUrl.trim().replace(/\/$/, ''));
+  if (appUrl) {
+    configured.push(normalizeOrigin(appUrl));
   }
 
-  return Array.from(new Set([...defaults, ...configured]));
+  return Array.from(
+    new Set([...defaults, ...configured].map(normalizeOrigin).filter(Boolean))
+  );
 }
 
 export function loadServerEnv() {

@@ -43,7 +43,7 @@ Deploy **Crumb & Co.** for **$0/month** using:
 4. Add these **Environment Variables** in Render:
    - `NODE_ENV` = `production`
    - `DATABASE_URL` = `<your Supabase Shared Pooler URI on port 6543>`
-   - `CLIENT_ORIGIN` = `http://localhost:5173` *(you will add your Vercel URL here right after Step 3)*
+   - `CLIENT_ORIGIN` = `https://crumb-and-co-frontend.vercel.app` *(replace with your exact Vercel URL; comma-separate multiple origins)*
 5. Click **Create Web Service**. Once live, open `https://<your-render-app>.onrender.com/api/health` and confirm it returns `{"status":"ok",...}`.
 
 > **Free-tier note:** Render free Web Services sleep after 15 minutes of inactivity. The first request after sleep takes ~30–50 seconds to wake up, then subsequent requests are instant.
