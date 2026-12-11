@@ -15,7 +15,7 @@ async function startServer() {
   if (env.nodeEnv !== 'production') {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      configFile: path.resolve(__dirname, '../frontend/vite.config.ts'),
+      configFile: path.resolve(__dirname, '../frontend/vite.config.js'),
       server: {
         middlewareMode: true,
         hmr: false,
