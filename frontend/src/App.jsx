@@ -529,17 +529,17 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-canvas text-ink flex flex-col">
+    <div className="min-h-screen bg-canvas text-ink flex flex-col overflow-x-clip">
       {/* Top Bar Contract: Single-line Brand — 4 Clean Nav Links — 1 Primary Action */}
       <header className="sticky top-0 z-30 bg-canvas/95 backdrop-blur-md border-b border-hairline">
-        <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-8">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3 sm:gap-5 lg:gap-8">
           <a
             href="/"
             onClick={(e) => {
               e.preventDefault();
               navigateTo('/');
             }}
-            className="inline-flex items-center gap-2.5 font-display text-xl font-semibold tracking-tight text-ink whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 sm:gap-2.5 font-display text-lg sm:text-xl font-semibold tracking-tight text-ink whitespace-nowrap shrink-0"
           >
             <svg
               viewBox="0 0 28 28"
@@ -568,7 +568,7 @@ export default function App() {
 
           <nav
             aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-8 text-sm font-medium text-ink-muted"
+            className="hidden md:flex items-center md:gap-5 lg:gap-8 text-sm font-medium text-ink-muted"
           >
             <button
               type="button"
@@ -617,10 +617,11 @@ export default function App() {
                 setIsMobileMenuOpen(false);
                 setIsBagOpen(true);
               }}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-rose hover:bg-rose-hover rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose"
+              className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-rose hover:bg-rose-hover rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose"
             >
-              <ShoppingBag className="w-4 h-4" aria-hidden="true" />
-              <span>Order Bag</span>
+              <ShoppingBag className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span className="hidden sm:inline">Order</span>
+              <span>Bag</span>
               <span className="font-mono tabular-nums text-xs opacity-95">({totalCount})</span>
             </button>
 
@@ -630,7 +631,7 @@ export default function App() {
               aria-controls="mobile-primary-nav"
               aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               onClick={() => setIsMobileMenuOpen((open) => !open)}
-              className="md:hidden w-10 h-10 rounded-full border border-hairline bg-surface hover:bg-surface-warm text-ink flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              className="md:hidden w-9 h-9 rounded-full border border-hairline bg-surface hover:bg-surface-warm text-ink flex items-center justify-center transition-colors cursor-pointer shrink-0"
             >
               {isMobileMenuOpen ? (
                 <X className="w-5 h-5" aria-hidden="true" />
@@ -646,7 +647,7 @@ export default function App() {
           <nav
             id="mobile-primary-nav"
             aria-label="Mobile navigation"
-            className="md:hidden border-t border-hairline bg-surface px-6 py-4 space-y-1 shadow-sm"
+            className="md:hidden border-t border-hairline bg-surface px-4 sm:px-6 py-4 space-y-1 shadow-sm"
           >
             <button
               type="button"
@@ -739,27 +740,27 @@ export default function App() {
         ) : (
           <>
         {/* Luminous Sunlit Patisserie Split Hero */}
-        <section className="relative overflow-hidden bg-gradient-to-br from-[#FCF8F4] via-[#FDF3F1] to-[#F4E8E0] pb-16 lg:pb-24">
-          <div className="max-w-6xl mx-auto px-6 pt-12 lg:pt-16">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
+        <section className="relative overflow-hidden bg-gradient-to-br from-[#FCF8F4] via-[#FDF3F1] to-[#F4E8E0] pb-14 sm:pb-16 lg:pb-24">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12 lg:pt-16">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12 items-stretch">
               <div className="lg:col-span-6 flex flex-col justify-center py-2">
-                <p className="text-xs font-semibold tracking-wider text-rose mb-4">
+                <p className="text-xs font-semibold tracking-wider text-rose mb-3 sm:mb-4">
                   100% Eggless Patisserie · Same-day pickup &amp; delivery
                 </p>
-                <h1 className="text-4xl sm:text-5xl lg:text-[3.6rem] font-semibold leading-[1.08] tracking-tight text-ink mb-6">
+                <h1 className="text-3xl sm:text-5xl lg:text-[3.6rem] font-semibold leading-[1.08] tracking-tight text-ink mb-5 sm:mb-6">
                   Made with love, <span className="italic font-normal text-rose">just for you.</span>
                 </h1>
-                <p className="text-base sm:text-lg text-ink-muted leading-relaxed max-w-xl mb-8">
+                <p className="text-sm sm:text-lg text-ink-muted leading-relaxed max-w-xl mb-7 sm:mb-8">
                   Handcrafted eggless celebration cakes in 500 g, 1 kg, 1.5 kg, and bento sizes—made
                   fresh with Belgian chocolate, saffron rasmalai, and seasonal fruit. Order with
                   your mobile number and pay via UPI QR.
                 </p>
 
-                <div className="flex flex-wrap items-center gap-3.5 mb-10">
+                <div className="flex flex-wrap items-center gap-3 mb-8 sm:mb-10">
                   <button
                     type="button"
                     onClick={() => scrollTo('menu')}
-                    className="inline-flex items-center gap-2 px-7 py-3.5 text-sm font-semibold text-white bg-rose hover:bg-rose-hover rounded-full shadow-sm transition-all duration-150 hover:-translate-y-0.5 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose"
+                    className="inline-flex items-center gap-2 px-6 sm:px-7 py-3 sm:py-3.5 text-sm font-semibold text-white bg-rose hover:bg-rose-hover rounded-full shadow-sm transition-all duration-150 hover:-translate-y-0.5 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose"
                   >
                     <span>Explore Menu</span>
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -767,13 +768,13 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => scrollTo('my-orders')}
-                    className="inline-flex items-center gap-2 px-6 py-3.5 text-sm font-semibold text-ink bg-surface hover:bg-surface-warm border border-hairline rounded-full transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cocoa"
+                    className="inline-flex items-center gap-2 px-5 sm:px-6 py-3 sm:py-3.5 text-sm font-semibold text-ink bg-surface hover:bg-surface-warm border border-hairline rounded-full transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cocoa"
                   >
                     <span>Track My Orders</span>
                   </button>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-ink-muted pt-6 border-t border-hairline/80">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs sm:text-sm text-ink-muted pt-5 sm:pt-6 border-t border-hairline/80">
                   <div className="flex items-center gap-1 text-amber-500" aria-label="4.9 out of 5 stars">
                     {[0, 1, 2, 3, 4].map((star) => (
                       <Star key={star} className="w-4 h-4 fill-current" aria-hidden="true" />
@@ -786,19 +787,21 @@ export default function App() {
               </div>
 
               <div className="lg:col-span-6 relative flex items-stretch">
-                <div className="relative w-full min-h-[340px] sm:min-h-[420px] lg:min-h-[470px] rounded-[2rem] overflow-hidden shadow-md border border-white/80 bg-surface-warm">
+                <div className="relative w-full min-h-[260px] sm:min-h-[400px] lg:min-h-[470px] rounded-3xl sm:rounded-[2rem] overflow-hidden shadow-md border border-white/80 bg-surface-warm">
                   <CakeImage
                     src={HERO_CAKE_IMAGE}
                     alt="Berry Vanilla Celebration eggless cake on a fluted porcelain stand"
                     className="w-full h-full object-cover"
                   />
 
-                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#341F16]/80 via-[#341F16]/30 to-transparent p-6 pt-16 text-white flex items-end justify-between gap-4">
-                    <div>
+                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#341F16]/85 via-[#341F16]/35 to-transparent p-4 sm:p-6 pt-14 sm:pt-16 text-white flex flex-wrap items-end justify-between gap-2 sm:gap-4">
+                    <div className="min-w-0">
                       <p className="text-xs text-white/85 mb-0.5">Featured Today · 500 g to 1.5 kg</p>
-                      <p className="font-display text-xl font-medium">Berry Vanilla Celebration</p>
+                      <p className="font-display text-lg sm:text-xl font-medium">
+                        Berry Vanilla Celebration
+                      </p>
                     </div>
-                    <span className="font-mono tabular-nums text-base font-medium text-white shrink-0">
+                    <span className="font-mono tabular-nums text-sm sm:text-base font-medium text-white shrink-0">
                       From {formatInr(799)}
                     </span>
                   </div>
@@ -806,7 +809,7 @@ export default function App() {
 
                 <div
                   aria-hidden="true"
-                  className="hidden sm:flex items-center justify-center absolute -bottom-5 -left-5 w-28 h-28 rounded-full bg-surface border border-hairline shadow-md"
+                  className="hidden lg:flex items-center justify-center absolute -bottom-5 -left-5 w-28 h-28 rounded-full bg-surface border border-hairline shadow-md"
                 >
                   <svg viewBox="0 0 100 100" className="w-24 h-24 animate-seal-spin">
                     <defs>
@@ -829,11 +832,11 @@ export default function App() {
         </section>
 
         {/* Full-Width Bridging 4-Pillar Promise Strip */}
-        <section aria-label="Bakery promises" className="max-w-6xl mx-auto px-6 -mt-8 relative z-10">
-          <div className="bg-surface border border-hairline rounded-2xl shadow-xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-hairline">
+        <section aria-label="Bakery promises" className="max-w-6xl mx-auto px-4 sm:px-6 -mt-8 relative z-10">
+          <div className="bg-hairline border border-hairline rounded-2xl shadow-xs overflow-hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px">
             {PROMISES.map(({ icon: Icon, title, detail }) => (
-              <div key={title} className="p-5 flex items-center gap-4">
-                <div className="w-11 h-11 rounded-full bg-blush/80 text-rose flex items-center justify-center shrink-0">
+              <div key={title} className="bg-surface p-4 sm:p-5 flex items-center gap-3.5 sm:gap-4">
+                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-blush/80 text-rose flex items-center justify-center shrink-0">
                   <Icon className="w-5 h-5" aria-hidden="true" />
                 </div>
                 <div className="min-w-0">
@@ -846,15 +849,15 @@ export default function App() {
         </section>
 
         {/* Live Database-Backed Cake Catalog */}
-        <section id="menu" className="max-w-6xl mx-auto px-6 pt-20 pb-16">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-6">
+        <section id="menu" className="max-w-6xl mx-auto px-4 sm:px-6 pt-14 sm:pt-20 pb-12 sm:pb-16">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 sm:gap-6 mb-6">
             <div>
               <p className="text-xs font-semibold tracking-wider text-rose mb-2">
                 {isLoadingCakes
                   ? 'Fresh from Our Kitchen'
                   : `Signature Collection · ${filteredCakes.length} Cake${filteredCakes.length === 1 ? '' : 's'} Available`}
               </p>
-              <h2 className="text-3xl sm:text-4xl font-semibold text-ink">
+              <h2 className="text-2xl sm:text-4xl font-semibold text-ink">
                 Choose Your Cake &amp; Variation
               </h2>
             </div>
@@ -885,8 +888,8 @@ export default function App() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-4 mb-10">
-            <div className="flex flex-wrap items-center gap-1.5 p-1 bg-surface-warm rounded-full">
+          <div className="flex flex-wrap items-center justify-between gap-4 mb-8 sm:mb-10">
+            <div className="flex flex-wrap items-center gap-1.5 p-1.5 sm:p-1 bg-surface-warm rounded-2xl sm:rounded-full max-w-full">
               {CATEGORIES.map((category) => {
                 const isActive = selectedCategory === category && !selectedOccasion;
                 return (
@@ -898,7 +901,7 @@ export default function App() {
                       setSelectedCategory(category);
                       setSelectedOccasion(null);
                     }}
-                    className={`px-3.5 py-2 text-xs font-semibold rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    className={`px-3 sm:px-3.5 py-2 text-xs font-semibold rounded-xl sm:rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       isActive
                         ? 'bg-surface text-ink shadow-xs'
                         : 'text-ink-muted hover:text-ink'
@@ -969,7 +972,7 @@ export default function App() {
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-7">
               {filteredCakes.map((cake) => (
                 <CakeCard
                   key={cake.id}
@@ -985,9 +988,9 @@ export default function App() {
         </section>
 
         {/* Shop by Occasion Band */}
-        <section id="occasions" className="max-w-6xl mx-auto px-6 pb-8">
-          <div className="bg-surface-warm/90 border border-hairline rounded-3xl px-6 py-10 sm:px-10">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <section id="occasions" className="max-w-6xl mx-auto px-4 sm:px-6 pb-8">
+          <div className="bg-surface-warm/90 border border-hairline rounded-3xl px-4 py-8 sm:px-10 sm:py-10">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4 mb-6 sm:mb-8">
               <div>
                 <p className="text-xs font-semibold tracking-wider text-rose mb-1.5">
                   Shop by Occasion
@@ -999,7 +1002,7 @@ export default function App() {
               <p className="text-xs text-ink-muted">Tap an occasion to filter the menu</p>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
               {OCCASIONS.map(({ label, icon: Icon }) => {
                 const isSelected = selectedOccasion === label;
                 return (
@@ -1008,20 +1011,22 @@ export default function App() {
                     type="button"
                     aria-pressed={isSelected}
                     onClick={() => handleOccasionClick(label)}
-                    className={`group flex flex-col items-center justify-center gap-3 p-5 rounded-2xl border transition-all duration-150 cursor-pointer ${
+                    className={`group flex flex-col items-center justify-center gap-2.5 sm:gap-3 p-3.5 sm:p-5 rounded-2xl border transition-all duration-150 cursor-pointer min-w-0 ${
                       isSelected
                         ? 'bg-rose text-white border-rose shadow-sm'
                         : 'bg-surface text-ink border-hairline hover:border-rose/40 hover:-translate-y-0.5'
                     }`}
                   >
                     <div
-                      className={`w-12 h-12 rounded-full flex items-center justify-center transition-colors ${
+                      className={`w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center transition-colors shrink-0 ${
                         isSelected ? 'bg-white/20 text-white' : 'bg-blush/80 text-rose'
                       }`}
                     >
                       <Icon className="w-5 h-5" aria-hidden="true" />
                     </div>
-                    <span className="text-sm font-semibold whitespace-nowrap">{label}</span>
+                    <span className="text-xs sm:text-sm font-semibold text-center leading-tight">
+                      {label}
+                    </span>
                   </button>
                 );
               })}
@@ -1042,9 +1047,9 @@ export default function App() {
 
         {/* Warm Cocoa Editorial Story Split */}
         <section id="our-story" className="bg-surface-warm/60 border-y border-hairline">
-          <div className="max-w-6xl mx-auto px-6 py-20">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch">
-              <div className="lg:col-span-6 rounded-3xl overflow-hidden border border-hairline min-h-[320px]">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 items-stretch">
+              <div className="lg:col-span-6 rounded-3xl overflow-hidden border border-hairline min-h-[260px] sm:min-h-[320px]">
                 <CakeImage
                   src={STORY_CAKE_IMAGE}
                   alt="Crumb & Co. eggless Belgian Chocolate Truffle cake freshly frosted"
@@ -1118,19 +1123,21 @@ export default function App() {
         </section>
 
         {/* Sweet Words Testimonials */}
-        <section className="max-w-6xl mx-auto px-6 py-20">
-          <div className="mb-10">
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
+          <div className="mb-8 sm:mb-10">
             <p className="text-xs font-semibold tracking-wider text-rose mb-2">
               What Our Customers Say
             </p>
-            <h2 className="text-3xl font-semibold text-ink">Sweet words from happy celebrations</h2>
+            <h2 className="text-2xl sm:text-3xl font-semibold text-ink">
+              Sweet words from happy celebrations
+            </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
             {TESTIMONIALS.map((item) => (
               <blockquote
                 key={item.author}
-                className="bg-surface border border-hairline rounded-2xl p-6 flex flex-col justify-between gap-5"
+                className="bg-surface border border-hairline rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-5"
               >
                 <div>
                   <div className="flex items-center gap-0.5 text-amber-500 mb-3" aria-label="5 out of 5 stars">

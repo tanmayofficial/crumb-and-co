@@ -19,7 +19,7 @@ export function PrivacyPage({ onNavigate }) {
     <div className="bg-canvas">
       {/* Header Band */}
       <section className="bg-gradient-to-br from-[#FCF8F4] via-[#FDF3F1] to-[#F4E8E0] border-b border-hairline">
-        <div className="max-w-6xl mx-auto px-6 pt-10 pb-14">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-8 sm:pt-10 pb-10 sm:pb-14">
           <button
             type="button"
             onClick={() => onNavigate('/')}
@@ -32,7 +32,7 @@ export function PrivacyPage({ onNavigate }) {
           <p className="text-xs font-semibold tracking-wider text-rose mb-2">
             DPDP Act, 2023 Aligned · Last updated December 2026
           </p>
-          <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight text-ink mb-4">
+          <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-ink mb-4">
             Privacy Policy
           </h1>
           <p className="text-base text-ink-muted max-w-2xl leading-relaxed">
@@ -43,11 +43,11 @@ export function PrivacyPage({ onNavigate }) {
       </section>
 
       {/* Main 2-Column Editorial Layout */}
-      <section className="max-w-6xl mx-auto px-6 py-14 lg:py-16">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 lg:py-16">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           {/* Left Sticky Navigation */}
           <aside className="lg:col-span-4 lg:sticky lg:top-24 space-y-6">
-            <div className="bg-surface border border-hairline rounded-2xl p-6">
+            <div className="bg-surface border border-hairline rounded-2xl p-5 sm:p-6">
               <p className="text-xs font-semibold tracking-wider text-ink-muted mb-4">
                 On This Page
               </p>
@@ -74,14 +74,14 @@ export function PrivacyPage({ onNavigate }) {
                 We never ask for passwords, never store card or UPI PIN details, and never sell your
                 mobile number to marketers.
               </p>
-              <p className="text-ink font-medium">privacy@crumbandco.in</p>
+              <p className="text-ink font-medium break-all">privacy@crumbandco.in</p>
             </div>
           </aside>
 
           {/* Right Policy Prose */}
-          <article className="lg:col-span-8 bg-surface border border-hairline rounded-3xl p-6 sm:p-10 divide-y divide-hairline">
+          <article className="lg:col-span-8 bg-surface border border-hairline rounded-3xl p-5 sm:p-10 min-w-0 break-words divide-y divide-hairline">
             <section id="no-account" className="pb-8 scroll-mt-24">
-              <h2 className="font-display text-2xl font-semibold text-ink mb-3">
+              <h2 className="font-display text-xl sm:text-2xl font-semibold text-ink mb-3">
                 1. Guest-First, Zero-Login Storefront
               </h2>
               <p className="text-sm text-ink-muted leading-relaxed">
@@ -182,13 +182,15 @@ export function PrivacyPage({ onNavigate }) {
               </p>
               <ul className="space-y-2 text-sm text-ink-muted leading-relaxed list-disc pl-5">
                 <li>
-                  <span className="font-mono text-xs text-ink">crumb_co_cart_v1</span> — remembers
-                  the cakes in your Order Bag if you refresh the page before checking out.
+                  <span className="font-mono text-xs text-ink break-all">crumb_co_cart_v1</span> —
+                  remembers the cakes in your Order Bag if you refresh the page before checking out.
                 </li>
                 <li>
-                  <span className="font-mono text-xs text-ink">crumb_co_last_phone_v1</span> —
-                  prefills your recently used 10-digit mobile number in the My Orders tracker so you
-                  can check updates in one tap.
+                  <span className="font-mono text-xs text-ink break-all">
+                    crumb_co_last_phone_v1
+                  </span>{' '}
+                  — prefills your recently used 10-digit mobile number in the My Orders tracker so
+                  you can check updates in one tap.
                 </li>
               </ul>
               <p className="text-sm text-ink-muted leading-relaxed mt-3">
@@ -226,7 +228,7 @@ export function PrivacyPage({ onNavigate }) {
                 completed.
               </p>
 
-              <div className="bg-canvas border border-hairline rounded-2xl p-5 text-sm space-y-1.5">
+              <div className="bg-canvas border border-hairline rounded-2xl p-4 sm:p-5 text-sm space-y-1.5 break-words">
                 <p className="text-xs font-semibold tracking-wider text-rose">
                   Grievance &amp; Privacy Officer
                 </p>
@@ -235,7 +237,8 @@ export function PrivacyPage({ onNavigate }) {
                   No. 42, 100 Feet Road, HAL 2nd Stage, Indiranagar, Bengaluru, Karnataka 560038
                 </p>
                 <p className="text-ink-muted">
-                  Email: <span className="text-ink font-medium">privacy@crumbandco.in</span> ·
+                  Email:{' '}
+                  <span className="text-ink font-medium break-all">privacy@crumbandco.in</span> ·
                   Phone: <span className="font-mono tabular-nums text-ink">+91 80 4123 5678</span>
                 </p>
                 <p className="text-xs text-ink-muted pt-1">

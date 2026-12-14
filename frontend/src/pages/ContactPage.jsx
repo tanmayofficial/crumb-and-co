@@ -76,7 +76,7 @@ export function ContactPage({ defaultPhone = '', onNavigate, onJumpToSection, on
     <div className="bg-canvas">
       {/* Header Band */}
       <section className="bg-gradient-to-br from-[#FCF8F4] via-[#FDF3F1] to-[#F4E8E0] border-b border-hairline">
-        <div className="max-w-6xl mx-auto px-6 pt-10 pb-14">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-8 sm:pt-10 pb-10 sm:pb-14">
           <button
             type="button"
             onClick={() => onNavigate('/')}
@@ -89,7 +89,7 @@ export function ContactPage({ defaultPhone = '', onNavigate, onJumpToSection, on
           <p className="text-xs font-semibold tracking-wider text-rose mb-2">
             We’re Here Daily · 9:30 AM – 9:30 PM IST
           </p>
-          <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight text-ink mb-4">
+          <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-ink mb-4">
             Contact Us
           </h1>
           <p className="text-base text-ink-muted max-w-2xl leading-relaxed">
@@ -100,11 +100,11 @@ export function ContactPage({ defaultPhone = '', onNavigate, onJumpToSection, on
       </section>
 
       {/* Main 2-Column Content */}
-      <section className="max-w-6xl mx-auto px-6 py-16">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           {/* Left Column: Direct Studio Contact Cards */}
           <div className="lg:col-span-5 space-y-6">
-            <div className="bg-surface border border-hairline rounded-3xl p-6 sm:p-8 space-y-6">
+            <div className="bg-surface border border-hairline rounded-3xl p-5 sm:p-8 space-y-6">
               <div>
                 <h2 className="font-display text-2xl font-semibold text-ink mb-1">
                   Bakery &amp; Support Desk
@@ -134,11 +134,11 @@ export function ContactPage({ defaultPhone = '', onNavigate, onJumpToSection, on
                   <div className="w-9 h-9 rounded-full bg-blush/80 text-rose flex items-center justify-center shrink-0">
                     <Mail className="w-4 h-4" aria-hidden="true" />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <dt className="text-xs font-semibold text-ink">Email Support</dt>
-                    <dd className="text-sm text-ink mt-0.5">hello@crumbandco.in</dd>
-                    <dd className="text-xs text-ink-muted mt-0.5">
-                      Order &amp; refund queries: support@crumbandco.in
+                    <dd className="text-sm text-ink mt-0.5 break-all">hello@crumbandco.in</dd>
+                    <dd className="text-xs text-ink-muted mt-0.5 break-words">
+                      Order &amp; refund queries: <span className="break-all">support@crumbandco.in</span>
                     </dd>
                   </div>
                 </div>
@@ -174,7 +174,7 @@ export function ContactPage({ defaultPhone = '', onNavigate, onJumpToSection, on
             </div>
 
             {/* Fast Order Lookup Callout */}
-            <div className="bg-surface-warm/80 border border-hairline rounded-2xl p-6">
+            <div className="bg-surface-warm/80 border border-hairline rounded-2xl p-5 sm:p-6">
               <div className="flex items-start gap-3">
                 <Search className="w-5 h-5 text-rose shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
@@ -198,7 +198,7 @@ export function ContactPage({ defaultPhone = '', onNavigate, onJumpToSection, on
           </div>
 
           {/* Right Column: Interactive Inquiry Form */}
-          <div className="lg:col-span-7 bg-surface border border-hairline rounded-3xl p-6 sm:p-8 shadow-xs">
+          <div className="lg:col-span-7 bg-surface border border-hairline rounded-3xl p-5 sm:p-8 shadow-xs">
             {submittedRef ? (
               <div className="py-10 text-center space-y-4">
                 <div className="w-14 h-14 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center mx-auto">
@@ -305,7 +305,7 @@ export function ContactPage({ defaultPhone = '', onNavigate, onJumpToSection, on
                           if (errors.phone) setErrors((prev) => ({ ...prev, phone: undefined }));
                         }}
                         placeholder="98765 43210"
-                        className="w-full px-3.5 py-2.5 text-sm font-mono tabular-nums bg-transparent text-ink placeholder:text-ink-muted/60 focus:outline-none"
+                        className="w-full min-w-0 px-3.5 py-2.5 text-sm font-mono tabular-nums bg-transparent text-ink placeholder:text-ink-muted/60 focus:outline-none"
                       />
                     </div>
                     {errors.phone && <p className="mt-1 text-xs text-red-600">{errors.phone}</p>}

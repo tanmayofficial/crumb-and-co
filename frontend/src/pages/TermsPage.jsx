@@ -19,7 +19,7 @@ export function TermsPage({ onNavigate }) {
     <div className="bg-canvas">
       {/* Header Band */}
       <section className="bg-gradient-to-br from-[#FCF8F4] via-[#FDF3F1] to-[#F4E8E0] border-b border-hairline">
-        <div className="max-w-6xl mx-auto px-6 pt-10 pb-14">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-8 sm:pt-10 pb-10 sm:pb-14">
           <button
             type="button"
             onClick={() => onNavigate('/')}
@@ -32,7 +32,7 @@ export function TermsPage({ onNavigate }) {
           <p className="text-xs font-semibold tracking-wider text-rose mb-2">
             Legal &amp; Bakery Policies · Last updated December 2026
           </p>
-          <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight text-ink mb-4">
+          <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-ink mb-4">
             Terms &amp; Conditions
           </h1>
           <p className="text-base text-ink-muted max-w-2xl leading-relaxed">
@@ -43,11 +43,11 @@ export function TermsPage({ onNavigate }) {
       </section>
 
       {/* Main 2-Column Editorial Layout */}
-      <section className="max-w-6xl mx-auto px-6 py-14 lg:py-16">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 lg:py-16">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           {/* Left Sticky Table of Contents */}
           <aside className="lg:col-span-4 lg:sticky lg:top-24 space-y-6">
-            <div className="bg-surface border border-hairline rounded-2xl p-6">
+            <div className="bg-surface border border-hairline rounded-2xl p-5 sm:p-6">
               <p className="text-xs font-semibold tracking-wider text-ink-muted mb-4">
                 On This Page
               </p>
@@ -88,9 +88,9 @@ export function TermsPage({ onNavigate }) {
           </aside>
 
           {/* Right Legal Prose */}
-          <article className="lg:col-span-8 bg-surface border border-hairline rounded-3xl p-6 sm:p-10 divide-y divide-hairline">
+          <article className="lg:col-span-8 bg-surface border border-hairline rounded-3xl p-5 sm:p-10 min-w-0 break-words divide-y divide-hairline">
             <section id="overview" className="pb-8 scroll-mt-24">
-              <h2 className="font-display text-2xl font-semibold text-ink mb-3">
+              <h2 className="font-display text-xl sm:text-2xl font-semibold text-ink mb-3">
                 1. Storefront Overview &amp; Acceptance
               </h2>
               <p className="text-sm text-ink-muted leading-relaxed mb-3">

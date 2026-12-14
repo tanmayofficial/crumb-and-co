@@ -175,7 +175,7 @@ export function UpiQrModal({ order, onClose, onPaymentConfirmed, onPayLater, onN
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-hidden"
       role="dialog"
       aria-modal="true"
       aria-labelledby="upi-qr-modal-title"
@@ -187,16 +187,16 @@ export function UpiQrModal({ order, onClose, onPaymentConfirmed, onPayLater, onN
         className="fixed inset-0 bg-[#341F16]/55 backdrop-blur-[2px] cursor-pointer"
       />
 
-      <div className="relative z-10 w-full max-w-md max-h-[calc(100vh-2rem)] overflow-y-auto bg-canvas border border-hairline rounded-3xl shadow-2xl my-auto">
+      <div className="relative z-10 w-full max-w-md max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] overflow-y-auto overflow-x-hidden bg-canvas border border-hairline rounded-3xl shadow-2xl my-auto">
         {/* Header */}
-        <div className="px-6 py-5 bg-surface border-b border-hairline flex items-start justify-between gap-4">
-          <div>
+        <div className="px-4 sm:px-6 py-4 sm:py-5 bg-surface border-b border-hairline flex items-start justify-between gap-3">
+          <div className="min-w-0">
             <p className="text-xs font-semibold tracking-wider text-rose mb-1">
               Step 2 of 2 · UPI QR Payment
             </p>
             <h2
               id="upi-qr-modal-title"
-              className="font-display text-2xl font-semibold text-ink leading-tight"
+              className="font-display text-xl sm:text-2xl font-semibold text-ink leading-tight"
             >
               Scan &amp; Pay to Start Baking
             </h2>
@@ -212,13 +212,13 @@ export function UpiQrModal({ order, onClose, onPaymentConfirmed, onPayLater, onN
           </button>
         </div>
 
-        <div className="p-6 space-y-5">
+        <div className="p-4 sm:p-6 space-y-4 sm:space-y-5">
           {/* Order Code & Total Strip */}
-          <div className="bg-surface border border-hairline rounded-2xl p-4 flex items-center justify-between gap-4">
-            <div>
+          <div className="bg-surface border border-hairline rounded-2xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
               <p className="text-xs text-ink-muted mb-0.5">Order Code</p>
               <div className="flex items-center gap-2">
-                <p className="font-mono tabular-nums text-lg font-semibold text-ink">
+                <p className="font-mono tabular-nums text-base sm:text-lg font-semibold text-ink">
                   {order.orderCode}
                 </p>
                 <button
@@ -241,16 +241,16 @@ export function UpiQrModal({ order, onClose, onPaymentConfirmed, onPayLater, onN
                 </button>
               </div>
             </div>
-            <div className="text-right">
+            <div className="text-right shrink-0">
               <p className="text-xs text-ink-muted mb-0.5">Amount to Pay</p>
-              <p className="font-mono tabular-nums text-2xl font-semibold text-rose">
+              <p className="font-mono tabular-nums text-xl sm:text-2xl font-semibold text-rose">
                 {formatInr(order.totalAmount)}
               </p>
             </div>
           </div>
 
           {/* Static UPI QR Frame + Copy UPI ID */}
-          <div className="bg-surface border border-hairline rounded-2xl p-5 text-center space-y-4">
+          <div className="bg-surface border border-hairline rounded-2xl p-4 sm:p-5 text-center space-y-3.5 sm:space-y-4">
             <div className="inline-block p-3 bg-white rounded-2xl border border-hairline shadow-xs">
               <StaticUpiQrSvg orderCode={order.orderCode} />
             </div>

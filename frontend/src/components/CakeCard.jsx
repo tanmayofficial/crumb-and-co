@@ -35,7 +35,7 @@ export function CakeCard({ cake, cart, totalBagCount = 0, formatInr, onUpdateCar
         />
       </div>
 
-      <div className="p-5 flex-1 flex flex-col">
+      <div className="p-4 sm:p-5 flex-1 flex flex-col min-w-0">
         {/* Clean Unboxed Metadata */}
         <div className="flex items-center justify-between gap-2 text-xs text-ink-muted mb-1.5">
           <span className="truncate">
@@ -114,13 +114,13 @@ export function CakeCard({ cake, cart, totalBagCount = 0, formatInr, onUpdateCar
         </div>
 
         {/* Price & Variation-Aware Cart Control */}
-        <div className="pt-3.5 border-t border-hairline flex items-center justify-between gap-3">
-          <div>
+        <div className="pt-3.5 border-t border-hairline flex items-center justify-between gap-2">
+          <div className="min-w-0">
             <span className="font-mono tabular-nums text-lg font-semibold text-ink block leading-none">
               {formatInr(unitPriceInr)}
             </span>
             {otherVariationsQty > 0 && (
-              <span className="text-[11px] text-ink-muted mt-1 block">
+              <span className="text-[11px] text-ink-muted mt-1 block truncate">
                 +{otherVariationsQty} other option{otherVariationsQty > 1 ? 's' : ''} in bag
               </span>
             )}

@@ -14,9 +14,9 @@ export function Footer({ currentPath, onNavigate, onJumpToSection, onOpenBag }) 
 
   return (
     <footer className="bg-cocoa-deep text-[#F5ECE4] border-t border-white/10">
-      <div className="max-w-6xl mx-auto px-6 pt-14 pb-10">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-12 sm:pt-14 pb-8 sm:pb-10">
         {/* Balanced 4-Column Top Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8 items-start">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-8 items-start">
           {/* Brand & Kitchen Details */}
           <div className="sm:col-span-2 lg:col-span-4 space-y-4">
             <a
@@ -58,7 +58,9 @@ export function Footer({ currentPath, onNavigate, onJumpToSection, onOpenBag }) 
               <p>
                 Open Daily · <span className="font-mono tabular-nums text-[#F5ECE4]">9:30 AM – 9:30 PM IST</span>
               </p>
-              <p className="font-mono tabular-nums">FSSAI Reg. No. 21226000000000 (Demo)</p>
+              <p className="font-mono tabular-nums break-words">
+                FSSAI Reg. No. 21226000000000 (Demo)
+              </p>
             </div>
           </div>
 
@@ -199,7 +201,7 @@ export function Footer({ currentPath, onNavigate, onJumpToSection, onOpenBag }) 
         </div>
 
         {/* Bottom Legal Bar */}
-        <div className="border-t border-white/10 mt-12 pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#CBB5A6]">
+        <div className="border-t border-white/10 mt-10 sm:mt-12 pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#CBB5A6]">
           <p>
             © {new Date().getFullYear()} Crumb &amp; Co. · All rights reserved · 100% Eggless Bakery
           </p>

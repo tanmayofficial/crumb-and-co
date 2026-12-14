@@ -84,12 +84,12 @@ function OrderProgressSteps({ status, fulfillmentType }) {
 
   return (
     <div aria-label="Order progress" className="pt-1">
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
         {steps.map((label, idx) => {
           const isReached = idx <= currentStep;
           const isActive = idx === currentStep;
           return (
-            <div key={label} className="space-y-1.5">
+            <div key={label} className="space-y-1.5 min-w-0">
               <div
                 className={`h-1.5 rounded-full transition-colors ${
                   isReached
@@ -100,7 +100,7 @@ function OrderProgressSteps({ status, fulfillmentType }) {
                 }`}
               />
               <p
-                className={`text-[11px] leading-tight ${
+                className={`text-[10px] sm:text-[11px] leading-tight break-words ${
                   isActive
                     ? 'font-semibold text-ink'
                     : isReached
@@ -228,11 +228,11 @@ export function MyOrdersSection({
     <section
       id="my-orders"
       aria-labelledby="my-orders-heading"
-      className="max-w-6xl mx-auto px-6 py-20"
+      className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20"
     >
-      <div className="bg-surface border border-hairline rounded-3xl p-6 sm:p-10 shadow-xs">
+      <div className="bg-surface border border-hairline rounded-3xl p-4 sm:p-8 lg:p-10 shadow-xs">
         {/* Header + Mobile Number Search Form */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-hairline">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6 sm:pb-8 border-b border-hairline">
           <div className="max-w-xl">
             <p className="text-xs font-semibold tracking-wider text-rose mb-2">
               Live Order Tracker · No Login Needed
@@ -254,7 +254,7 @@ export function MyOrdersSection({
             noValidate
             className="w-full lg:w-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-3"
           >
-            <div className="flex items-center bg-canvas border border-hairline rounded-full overflow-hidden focus-within:ring-2 focus-within:ring-rose/30 focus-within:border-rose sm:w-64">
+            <div className="flex items-center bg-canvas border border-hairline rounded-full overflow-hidden focus-within:ring-2 focus-within:ring-rose/30 focus-within:border-rose w-full sm:w-64 min-w-0">
               <span className="pl-4 pr-2.5 py-3 text-sm font-mono font-medium text-ink-muted shrink-0">
                 +91
               </span>
@@ -268,7 +268,7 @@ export function MyOrdersSection({
                   if (error) setError('');
                 }}
                 placeholder="98765 43210"
-                className="w-full pr-2 py-3 text-sm font-mono tabular-nums bg-transparent text-ink placeholder:text-ink-muted/60 focus:outline-none"
+                className="w-full min-w-0 pr-2 py-3 text-sm font-mono tabular-nums bg-transparent text-ink placeholder:text-ink-muted/60 focus:outline-none"
               />
               {phoneInput && (
                 <button
@@ -349,7 +349,7 @@ export function MyOrdersSection({
               ))}
             </div>
           ) : !hasSearched ? (
-            <div className="bg-canvas border border-hairline rounded-2xl p-8 sm:p-10 text-center">
+            <div className="bg-canvas border border-hairline rounded-2xl p-6 sm:p-10 text-center">
               <Search className="w-7 h-7 text-rose/70 mx-auto mb-3" aria-hidden="true" />
               <p className="font-display text-lg font-semibold text-ink mb-1">
                 Look up your cake status anytime
@@ -360,7 +360,7 @@ export function MyOrdersSection({
               </p>
             </div>
           ) : orders.length === 0 ? (
-            <div className="bg-canvas border border-hairline rounded-2xl p-8 sm:p-10 text-center">
+            <div className="bg-canvas border border-hairline rounded-2xl p-6 sm:p-10 text-center">
               <p className="font-display text-lg font-semibold text-ink mb-1">
                 No orders found for +91 {formatIndianPhoneDisplay(searchedPhone)}
               </p>
@@ -410,16 +410,16 @@ export function MyOrdersSection({
                   return (
                     <article
                       key={order.orderCode}
-                      className={`bg-canvas border rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-5 transition-colors ${
+                      className={`bg-canvas border rounded-2xl p-4 sm:p-6 min-w-0 flex flex-col justify-between gap-5 transition-colors ${
                         isHighlighted ? 'border-rose shadow-sm' : 'border-hairline'
                       }`}
                     >
                       <div className="space-y-4">
                         {/* Order Header Row */}
                         <div className="flex flex-wrap items-start justify-between gap-3">
-                          <div>
-                            <div className="flex items-center gap-2">
-                              <h3 className="font-mono tabular-nums text-lg font-semibold text-ink">
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <h3 className="font-mono tabular-nums text-base sm:text-lg font-semibold text-ink">
                                 {order.orderCode}
                               </h3>
                               <button
@@ -490,14 +490,14 @@ export function MyOrdersSection({
                         </div>
 
                         {/* Item Breakdown */}
-                        <div className="bg-surface border border-hairline rounded-xl p-4 divide-y divide-hairline/70">
+                        <div className="bg-surface border border-hairline rounded-xl p-3 sm:p-4 divide-y divide-hairline/70">
                           {order.items.map((item) => (
                             <div
                               key={item.id}
                               className="py-2 first:pt-0 last:pb-0 flex items-start justify-between gap-3 text-sm"
                             >
                               <div className="min-w-0">
-                                <p className="font-medium text-ink truncate">
+                                <p className="font-medium text-ink leading-snug break-words">
                                   <span className="font-mono tabular-nums">{item.quantity}×</span>{' '}
                                   {item.cakeName}
                                 </p>

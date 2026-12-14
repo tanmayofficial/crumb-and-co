@@ -52,22 +52,22 @@ export function AboutPage({ onNavigate, onJumpToSection }) {
     <div className="bg-canvas">
       {/* Editorial Hero Split */}
       <section className="bg-gradient-to-br from-[#FCF8F4] via-[#FDF3F1] to-[#F4E8E0] border-b border-hairline">
-        <div className="max-w-6xl mx-auto px-6 pt-10 pb-16 lg:pb-20">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-8 sm:pt-10 pb-12 sm:pb-16 lg:pb-20">
           <button
             type="button"
             onClick={() => onNavigate('/')}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-muted hover:text-rose transition-colors mb-8 cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-muted hover:text-rose transition-colors mb-6 sm:mb-8 cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Back to Storefront</span>
           </button>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12 items-stretch">
             <div className="lg:col-span-6 flex flex-col justify-center">
               <p className="text-xs font-semibold tracking-wider text-rose mb-3">
                 About Crumb &amp; Co. · Est. Indiranagar, Bengaluru
               </p>
-              <h1 className="text-4xl sm:text-5xl font-semibold leading-[1.1] tracking-tight text-ink mb-5 text-balance">
+              <h1 className="text-3xl sm:text-5xl font-semibold leading-[1.1] tracking-tight text-ink mb-4 sm:mb-5 text-balance">
                 Artisanal eggless cakes,{' '}
                 <span className="italic font-normal text-rose">crafted for every table.</span>
               </h1>
@@ -97,7 +97,7 @@ export function AboutPage({ onNavigate, onJumpToSection }) {
               </div>
             </div>
 
-            <div className="lg:col-span-6 grid grid-cols-2 gap-4 min-h-[320px] sm:min-h-[380px]">
+            <div className="lg:col-span-6 grid grid-cols-2 gap-3 sm:gap-4 min-h-[220px] sm:min-h-[360px]">
               <div className="rounded-3xl overflow-hidden border border-white/80 shadow-sm bg-surface-warm">
                 <CakeImage
                   src={STORY_CAKE_IMAGE}
@@ -118,10 +118,10 @@ export function AboutPage({ onNavigate, onJumpToSection }) {
       </section>
 
       {/* Kitchen Standards Grid */}
-      <section className="max-w-6xl mx-auto px-6 py-16 lg:py-20">
-        <div className="max-w-2xl mb-10">
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-16 lg:py-20">
+        <div className="max-w-2xl mb-8 sm:mb-10">
           <p className="text-xs font-semibold tracking-wider text-rose mb-2">Our Standards</p>
-          <h2 className="text-3xl font-semibold text-ink mb-3">
+          <h2 className="text-2xl sm:text-3xl font-semibold text-ink mb-3">
             Food safety, pure ingredients, and honest craft
           </h2>
           <p className="text-sm text-ink-muted leading-relaxed">
@@ -130,16 +130,16 @@ export function AboutPage({ onNavigate, onJumpToSection }) {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
           {KITCHEN_STANDARDS.map(({ icon: Icon, title, detail }) => (
             <div
               key={title}
-              className="bg-surface border border-hairline rounded-2xl p-6 flex items-start gap-4"
+              className="bg-surface border border-hairline rounded-2xl p-5 sm:p-6 flex items-start gap-4"
             >
               <div className="w-11 h-11 rounded-full bg-blush/80 text-rose flex items-center justify-center shrink-0">
                 <Icon className="w-5 h-5" aria-hidden="true" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <h3 className="text-base font-semibold text-ink mb-1.5">{title}</h3>
                 <p className="text-sm text-ink-muted leading-relaxed">{detail}</p>
               </div>
@@ -150,7 +150,7 @@ export function AboutPage({ onNavigate, onJumpToSection }) {
 
       {/* How We Bake + Studio Details */}
       <section className="bg-surface-warm/60 border-y border-hairline">
-        <div className="max-w-6xl mx-auto px-6 py-16 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-16 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           <div className="lg:col-span-7 space-y-6">
             <div>
               <p className="text-xs font-semibold tracking-wider text-rose mb-2">
@@ -174,7 +174,7 @@ export function AboutPage({ onNavigate, onJumpToSection }) {
             </div>
           </div>
 
-          <aside className="lg:col-span-5 bg-surface border border-hairline rounded-3xl p-6 sm:p-8 space-y-6">
+          <aside className="lg:col-span-5 bg-surface border border-hairline rounded-3xl p-5 sm:p-8 space-y-6">
             <div>
               <p className="text-xs font-semibold tracking-wider text-rose mb-1">
                 Bakery &amp; Licensing Details
@@ -208,9 +208,9 @@ export function AboutPage({ onNavigate, onJumpToSection }) {
 
               <div className="flex items-start gap-3">
                 <ShieldCheck className="w-4 h-4 text-rose shrink-0 mt-1" aria-hidden="true" />
-                <div>
+                <div className="min-w-0">
                   <dt className="text-xs font-semibold text-ink">Food Safety Registration</dt>
-                  <dd className="font-mono tabular-nums text-xs text-ink-muted mt-0.5">
+                  <dd className="font-mono tabular-nums text-xs text-ink-muted mt-0.5 break-words">
                     FSSAI Reg. No. 21226000000000 (Demo Storefront)
                   </dd>
                 </div>
