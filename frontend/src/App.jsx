@@ -532,7 +532,7 @@ export default function App() {
     <div className="min-h-screen bg-canvas text-ink flex flex-col overflow-x-clip">
       {/* Top Bar Contract: Single-line Brand — 4 Clean Nav Links — 1 Primary Action */}
       <header className="sticky top-0 z-30 bg-canvas/95 backdrop-blur-md border-b border-hairline">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3 sm:gap-5 lg:gap-8">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 [@media(max-height:500px)]:h-13 flex items-center justify-between gap-3 sm:gap-5 lg:gap-8">
           <a
             href="/"
             onClick={(e) => {
@@ -647,7 +647,7 @@ export default function App() {
           <nav
             id="mobile-primary-nav"
             aria-label="Mobile navigation"
-            className="md:hidden border-t border-hairline bg-surface px-4 sm:px-6 py-4 space-y-1 shadow-sm"
+            className="md:hidden border-t border-hairline bg-surface px-4 sm:px-6 py-3 sm:py-4 space-y-1 shadow-sm max-h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain"
           >
             <button
               type="button"
@@ -787,7 +787,7 @@ export default function App() {
               </div>
 
               <div className="lg:col-span-6 relative flex items-stretch">
-                <div className="relative w-full min-h-[260px] sm:min-h-[400px] lg:min-h-[470px] rounded-3xl sm:rounded-[2rem] overflow-hidden shadow-md border border-white/80 bg-surface-warm">
+                <div className="relative w-full min-h-[260px] sm:min-h-[400px] lg:min-h-[470px] [@media(max-height:520px)]:min-h-[220px] rounded-3xl sm:rounded-[2rem] overflow-hidden shadow-md border border-white/80 bg-surface-warm">
                   <CakeImage
                     src={HERO_CAKE_IMAGE}
                     alt="Berry Vanilla Celebration eggless cake on a fluted porcelain stand"

@@ -44,7 +44,7 @@ function StaticUpiQrSvg({ orderCode }) {
   return (
     <svg
       viewBox="0 0 25 25"
-      className="w-48 h-48 sm:w-52 sm:h-52 mx-auto"
+      className="w-44 h-44 sm:w-52 sm:h-52 [@media(max-height:560px)]:w-36 [@media(max-height:560px)]:h-36 mx-auto"
       role="img"
       aria-label={`Static UPI payment QR code for order ${orderCode}`}
       shapeRendering="crispEdges"
@@ -83,12 +83,15 @@ export function UpiQrModal({ order, onClose, onPaymentConfirmed, onPayLater, onN
       }
     };
 
-    const previousOverflow = document.body.style.overflow;
+    const previousHtmlOverflow = document.documentElement.style.overflow;
+    const previousBodyOverflow = document.body.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
     document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', handleKeyDown);
 
     return () => {
-      document.body.style.overflow = previousOverflow;
+      document.documentElement.style.overflow = previousHtmlOverflow;
+      document.body.style.overflow = previousBodyOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [order, isConfirming, onClose]);
@@ -187,16 +190,16 @@ export function UpiQrModal({ order, onClose, onPaymentConfirmed, onPayLater, onN
         className="fixed inset-0 bg-[#341F16]/55 backdrop-blur-[2px] cursor-pointer"
       />
 
-      <div className="relative z-10 w-full max-w-md max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] overflow-y-auto overflow-x-hidden bg-canvas border border-hairline rounded-3xl shadow-2xl my-auto">
+      <div className="relative z-10 w-full max-w-md [@media(max-height:560px)_and_(min-width:540px)]:max-w-2xl max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] overflow-y-auto overflow-x-hidden overscroll-contain bg-canvas border border-hairline rounded-3xl shadow-2xl my-auto">
         {/* Header */}
-        <div className="px-4 sm:px-6 py-4 sm:py-5 bg-surface border-b border-hairline flex items-start justify-between gap-3">
+        <div className="px-4 sm:px-6 py-4 sm:py-5 [@media(max-height:560px)]:py-2.5 bg-surface border-b border-hairline flex items-start justify-between gap-3 sticky top-0 z-10">
           <div className="min-w-0">
-            <p className="text-xs font-semibold tracking-wider text-rose mb-1">
+            <p className="text-xs font-semibold tracking-wider text-rose mb-0.5 sm:mb-1">
               Step 2 of 2 · UPI QR Payment
             </p>
             <h2
               id="upi-qr-modal-title"
-              className="font-display text-xl sm:text-2xl font-semibold text-ink leading-tight"
+              className="font-display text-lg sm:text-2xl [@media(max-height:560px)]:text-lg font-semibold text-ink leading-tight"
             >
               Scan &amp; Pay to Start Baking
             </h2>
@@ -206,15 +209,15 @@ export function UpiQrModal({ order, onClose, onPaymentConfirmed, onPayLater, onN
             disabled={isConfirming}
             onClick={onClose}
             aria-label="Close payment modal"
-            className="w-9 h-9 rounded-full hover:bg-surface-warm flex items-center justify-center text-ink-muted hover:text-ink transition-colors cursor-pointer shrink-0 disabled:opacity-50"
+            className="w-9 h-9 [@media(max-height:560px)]:w-8 [@media(max-height:560px)]:h-8 rounded-full hover:bg-surface-warm flex items-center justify-center text-ink-muted hover:text-ink transition-colors cursor-pointer shrink-0 disabled:opacity-50"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
-        <div className="p-4 sm:p-6 space-y-4 sm:space-y-5">
-          {/* Order Code & Total Strip */}
-          <div className="bg-surface border border-hairline rounded-2xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="p-4 sm:p-6 [@media(max-height:560px)]:p-4 grid grid-cols-1 [@media(max-height:560px)_and_(min-width:540px)]:grid-cols-12 gap-4 sm:gap-5 items-start">
+          {/* 1. Order Code & Total Strip (Top in portrait, top-right in rotated landscape) */}
+          <div className="[@media(max-height:560px)_and_(min-width:540px)]:col-start-6 [@media(max-height:560px)_and_(min-width:540px)]:col-span-7 [@media(max-height:560px)_and_(min-width:540px)]:row-start-1 bg-surface border border-hairline rounded-2xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="text-xs text-ink-muted mb-0.5">Order Code</p>
               <div className="flex items-center gap-2">
@@ -249,23 +252,23 @@ export function UpiQrModal({ order, onClose, onPaymentConfirmed, onPayLater, onN
             </div>
           </div>
 
-          {/* Static UPI QR Frame + Copy UPI ID */}
-          <div className="bg-surface border border-hairline rounded-2xl p-4 sm:p-5 text-center space-y-3.5 sm:space-y-4">
-            <div className="inline-block p-3 bg-white rounded-2xl border border-hairline shadow-xs">
+          {/* 2. Static UPI QR Frame + Copy UPI ID (Middle in portrait, full left pane in rotated landscape) */}
+          <div className="[@media(max-height:560px)_and_(min-width:540px)]:col-start-1 [@media(max-height:560px)_and_(min-width:540px)]:col-span-5 [@media(max-height:560px)_and_(min-width:540px)]:row-start-1 [@media(max-height:560px)_and_(min-width:540px)]:row-span-2 bg-surface border border-hairline rounded-2xl p-4 sm:p-5 [@media(max-height:560px)]:p-3.5 text-center space-y-3 sm:space-y-4">
+            <div className="inline-block p-2.5 sm:p-3 bg-white rounded-2xl border border-hairline shadow-xs">
               <StaticUpiQrSvg orderCode={order.orderCode} />
             </div>
 
-            <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 bg-surface-warm/70 border border-hairline rounded-xl text-left">
+            <div className="flex items-center justify-between gap-2 px-3 py-2 bg-surface-warm/70 border border-hairline rounded-xl text-left">
               <div className="min-w-0">
                 <p className="text-[11px] text-ink-muted">Crumb &amp; Co. Demo UPI ID</p>
-                <p className="font-mono text-sm font-medium text-ink truncate">
+                <p className="font-mono text-xs sm:text-sm font-medium text-ink truncate">
                   {DEMO_UPI_ID}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={handleCopyUpi}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-ink bg-surface hover:bg-blush/60 border border-hairline rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-ink bg-surface hover:bg-blush/60 border border-hairline rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 {copiedUpi ? (
                   <>
@@ -275,79 +278,83 @@ export function UpiQrModal({ order, onClose, onPaymentConfirmed, onPayLater, onN
                 ) : (
                   <>
                     <Copy className="w-3.5 h-3.5 text-rose" aria-hidden="true" />
-                    <span>Copy UPI ID</span>
+                    <span>Copy</span>
                   </>
                 )}
               </button>
             </div>
 
-            <p className="text-xs text-ink-muted">
+            <p className="text-[11px] sm:text-xs text-ink-muted">
               Works with GPay · PhonePe · Paytm · BHIM UPI
             </p>
           </div>
 
-          {/* Clear 3-Step Scan Instructions */}
-          <ol className="space-y-1.5 text-xs text-ink-muted pl-1">
-            <li>
-              <span className="font-mono font-semibold text-rose mr-2">01</span>
-              Open any UPI app and scan the QR code or enter <span className="font-mono text-ink">{DEMO_UPI_ID}</span>.
-            </li>
-            <li>
-              <span className="font-mono font-semibold text-rose mr-2">02</span>
-              Pay <span className="font-mono font-semibold text-ink">{formatInr(order.totalAmount)}</span> and mention <span className="font-mono text-ink">{order.orderCode}</span> in remarks.
-            </li>
-            <li>
-              <span className="font-mono font-semibold text-rose mr-2">03</span>
-              Tap <span className="font-semibold text-ink">“I Have Paid”</span> below to move your cake straight into kitchen processing.
-            </li>
-          </ol>
+          {/* 3. Scan Instructions & Payment Actions (Bottom in portrait, bottom-right in rotated landscape) */}
+          <div className="[@media(max-height:560px)_and_(min-width:540px)]:col-start-6 [@media(max-height:560px)_and_(min-width:540px)]:col-span-7 [@media(max-height:560px)_and_(min-width:540px)]:row-start-2 space-y-3.5 sm:space-y-4">
+            <ol className="space-y-1.5 text-xs text-ink-muted pl-1">
+              <li>
+                <span className="font-mono font-semibold text-rose mr-2">01</span>
+                Open any UPI app and scan the QR code or enter{' '}
+                <span className="font-mono text-ink">{DEMO_UPI_ID}</span>.
+              </li>
+              <li>
+                <span className="font-mono font-semibold text-rose mr-2">02</span>
+                Pay <span className="font-mono font-semibold text-ink">{formatInr(order.totalAmount)}</span>{' '}
+                and mention <span className="font-mono text-ink">{order.orderCode}</span> in remarks.
+              </li>
+              <li>
+                <span className="font-mono font-semibold text-rose mr-2">03</span>
+                Tap <span className="font-semibold text-ink">“I Have Paid”</span> below to move your
+                cake straight into kitchen processing.
+              </li>
+            </ol>
 
-          {error && (
-            <div
-              role="alert"
-              className="flex items-start gap-2.5 p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700"
-            >
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
-              <span>{error}</span>
+            {error && (
+              <div
+                role="alert"
+                className="flex items-start gap-2.5 p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700"
+              >
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            <div className="space-y-2 pt-1">
+              <button
+                type="button"
+                disabled={isConfirming}
+                onClick={handleConfirmPayment}
+                className="w-full py-3 sm:py-3.5 px-5 text-sm font-semibold text-white bg-rose hover:bg-rose-hover disabled:opacity-60 rounded-full shadow-sm transition-colors flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose"
+              >
+                {isConfirming ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                    <span>Confirming Payment...</span>
+                  </>
+                ) : (
+                  <>
+                    <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+                    <span>I Have Paid · {formatInr(order.totalAmount)}</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                disabled={isConfirming}
+                onClick={() => onPayLater(order)}
+                className="w-full py-2 px-4 text-xs font-semibold text-ink-muted hover:text-ink transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+              >
+                <QrCode className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Pay Later · View in My Orders</span>
+              </button>
             </div>
-          )}
 
-          {/* Actions */}
-          <div className="space-y-2.5 pt-1">
-            <button
-              type="button"
-              disabled={isConfirming}
-              onClick={handleConfirmPayment}
-              className="w-full py-3.5 px-5 text-sm font-semibold text-white bg-rose hover:bg-rose-hover disabled:opacity-60 rounded-full shadow-sm transition-colors flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose"
-            >
-              {isConfirming ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                  <span>Confirming Payment...</span>
-                </>
-              ) : (
-                <>
-                  <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-                  <span>I Have Paid · {formatInr(order.totalAmount)}</span>
-                </>
-              )}
-            </button>
-
-            <button
-              type="button"
-              disabled={isConfirming}
-              onClick={() => onPayLater(order)}
-              className="w-full py-2.5 px-4 text-xs font-semibold text-ink-muted hover:text-ink transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
-            >
-              <QrCode className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Pay Later · View in My Orders</span>
-            </button>
+            <p className="text-[11px] text-ink-muted text-center flex items-center justify-center gap-1.5 pt-2 border-t border-hairline/70">
+              <ShieldCheck className="w-3.5 h-3.5 text-cocoa shrink-0" aria-hidden="true" />
+              <span>Demo checkout · No live payment gateway is charged</span>
+            </p>
           </div>
-
-          <p className="text-[11px] text-ink-muted text-center flex items-center justify-center gap-1.5 pt-1 border-t border-hairline/70">
-            <ShieldCheck className="w-3.5 h-3.5 text-cocoa shrink-0" aria-hidden="true" />
-            <span>Demo checkout · No live payment gateway is charged</span>
-          </p>
         </div>
       </div>
     </div>

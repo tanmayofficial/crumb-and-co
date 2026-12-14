@@ -11,7 +11,7 @@ export function Toast({ message, onDismiss }) {
       aria-live="polite"
       className="fixed bottom-4 right-4 left-4 sm:left-auto z-40 flex justify-center sm:justify-end pointer-events-none"
     >
-      <div className="pointer-events-auto inline-flex items-center gap-2.5 max-w-md px-4 py-2.5 bg-cocoa-deep text-[#FCF8F4] text-xs font-medium rounded-full shadow-lg border border-white/10">
+      <div className="pointer-events-auto inline-flex items-center gap-2.5 max-w-full sm:max-w-md px-4 py-2.5 bg-cocoa-deep text-[#FCF8F4] text-xs font-medium rounded-full shadow-lg border border-white/10">
         <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" aria-hidden="true" />
         <span className="truncate">{message}</span>
         <button

@@ -59,12 +59,15 @@ export function OrderDrawer({
       }
     };
 
-    const previousOverflow = document.body.style.overflow;
+    const previousHtmlOverflow = document.documentElement.style.overflow;
+    const previousBodyOverflow = document.body.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
     document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', handleKeyDown);
 
     return () => {
-      document.body.style.overflow = previousOverflow;
+      document.documentElement.style.overflow = previousHtmlOverflow;
+      document.body.style.overflow = previousBodyOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [isOpen, isSubmitting, onClose]);
@@ -158,12 +161,12 @@ export function OrderDrawer({
 
       <aside className="relative z-10 w-full max-w-full sm:max-w-md bg-canvas h-dvh shadow-2xl sm:border-l border-hairline flex flex-col overflow-hidden">
         {/* Drawer Header */}
-        <div className="px-4 sm:px-6 py-4 sm:py-5 border-b border-hairline flex items-center justify-between gap-3 bg-surface shrink-0">
+        <div className="px-4 sm:px-6 py-4 sm:py-5 [@media(max-height:600px)]:py-2.5 border-b border-hairline flex items-center justify-between gap-3 bg-surface shrink-0">
           <div className="min-w-0">
-            <h2 className="font-display text-lg sm:text-xl font-semibold text-ink truncate">
+            <h2 className="font-display text-lg sm:text-xl [@media(max-height:600px)]:text-base font-semibold text-ink truncate">
               Your Order Bag
             </h2>
-            <p className="text-xs text-ink-muted truncate">
+            <p className="text-xs text-ink-muted truncate [@media(max-height:460px)]:hidden">
               Quick guest checkout · Pay via UPI QR next
             </p>
           </div>
@@ -172,7 +175,7 @@ export function OrderDrawer({
             disabled={isSubmitting}
             onClick={onClose}
             aria-label="Close drawer"
-            className="w-10 h-10 rounded-full hover:bg-surface-warm flex items-center justify-center text-ink-muted hover:text-ink transition-colors cursor-pointer shrink-0 disabled:opacity-50"
+            className="w-10 h-10 [@media(max-height:600px)]:w-8 [@media(max-height:600px)]:h-8 rounded-full hover:bg-surface-warm flex items-center justify-center text-ink-muted hover:text-ink transition-colors cursor-pointer shrink-0 disabled:opacity-50"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
@@ -180,29 +183,33 @@ export function OrderDrawer({
 
         {bagItems.length === 0 ? (
           /* Empty Bag State */
-          <div className="flex-1 flex flex-col items-center justify-center p-6 sm:p-8 text-center">
-            <div className="w-14 h-14 rounded-full bg-blush/80 text-rose flex items-center justify-center mb-4">
+          <div className="flex-1 overflow-y-auto overscroll-contain flex flex-col items-center justify-center p-6 sm:p-8 [@media(max-height:500px)]:py-5 text-center">
+            <div className="w-14 h-14 [@media(max-height:500px)]:w-11 [@media(max-height:500px)]:h-11 rounded-full bg-blush/80 text-rose flex items-center justify-center mb-3 sm:mb-4 shrink-0">
               <ShoppingBag className="w-6 h-6" aria-hidden="true" />
             </div>
-            <p className="font-display text-xl font-semibold text-ink mb-2">
+            <p className="font-display text-xl [@media(max-height:500px)]:text-lg font-semibold text-ink mb-2">
               Your cake box is empty
             </p>
-            <p className="text-sm text-ink-muted max-w-xs mb-6 leading-relaxed">
+            <p className="text-sm text-ink-muted max-w-xs mb-5 sm:mb-6 leading-relaxed">
               Choose a weight and variation from our freshly baked 100% eggless cakes to start your
               guest order.
             </p>
             <button
               type="button"
               onClick={onBrowseMenu}
-              className="px-6 py-3 text-sm font-semibold text-white bg-rose hover:bg-rose-hover rounded-full transition-colors cursor-pointer"
+              className="px-6 py-3 text-sm font-semibold text-white bg-rose hover:bg-rose-hover rounded-full transition-colors cursor-pointer shrink-0"
             >
               Browse Cakes
             </button>
           </div>
         ) : (
-          /* Active Cart + Guest Checkout Form */
-          <form onSubmit={handleSubmit} noValidate className="flex-1 flex flex-col min-h-0 overflow-hidden">
-            <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-6 space-y-5 sm:space-y-6">
+          /* Active Cart + Guest Checkout Form (scrolls as one clean pane on short/rotated viewports) */
+          <form
+            onSubmit={handleSubmit}
+            noValidate
+            className="flex-1 flex flex-col min-h-0 overflow-hidden [@media(max-height:600px)]:overflow-y-auto [@media(max-height:600px)]:overscroll-contain"
+          >
+            <div className="flex-1 overflow-y-auto overflow-x-hidden overscroll-contain [@media(max-height:600px)]:flex-none [@media(max-height:600px)]:overflow-visible p-4 sm:p-6 [@media(max-height:600px)]:py-4 space-y-5 sm:space-y-6 [@media(max-height:600px)]:space-y-4">
               {/* Itemized Cake Summary */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
@@ -416,8 +423,8 @@ export function OrderDrawer({
               </div>
             </div>
 
-            {/* Pinned Checkout Footer */}
-            <div className="px-4 py-4 sm:px-6 sm:py-5 border-t border-hairline bg-surface space-y-2.5 sm:space-y-3 shrink-0">
+            {/* Pinned Checkout Footer (scrolls seamlessly below form on short/rotated viewports) */}
+            <div className="px-4 py-4 sm:px-6 sm:py-5 [@media(max-height:600px)]:py-3.5 border-t border-hairline bg-surface space-y-2.5 sm:space-y-3 shrink-0">
               {submitError && (
                 <div
                   role="alert"
