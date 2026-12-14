@@ -24,9 +24,11 @@ const INQUIRY_TOPICS = [
   'Feedback & General Support',
 ];
 
-export function ContactPage({ onNavigate, onJumpToSection, onNotify }) {
+export function ContactPage({ defaultPhone = '', onNavigate, onJumpToSection, onNotify }) {
   const [name, setName] = useState('');
-  const [phone, setPhone] = useState('');
+  const [phone, setPhone] = useState(() =>
+    defaultPhone && isValidIndianPhone(defaultPhone) ? defaultPhone : ''
+  );
   const [email, setEmail] = useState('');
   const [topic, setTopic] = useState(INQUIRY_TOPICS[0]);
   const [message, setMessage] = useState('');
@@ -211,12 +213,14 @@ export function ContactPage({ onNavigate, onJumpToSection, onNotify }) {
                     Thank you, {name.trim()}!
                   </h2>
                   <p className="text-sm text-ink-muted max-w-md mx-auto leading-relaxed">
-                    Our kitchen desk has noted your message regarding{' '}
-                    <span className="font-medium text-ink">{topic}</span> and will reach out on{' '}
+                    Your inquiry regarding <span className="font-medium text-ink">{topic}</span> has
+                    been logged under reference{' '}
+                    <span className="font-mono tabular-nums text-ink">{submittedRef}</span> for{' '}
                     <span className="font-mono tabular-nums text-ink">
                       +91 {formatIndianPhoneDisplay(phone)}
-                    </span>{' '}
-                    within 2 hours during kitchen hours.
+                    </span>
+                    . For urgent same-day delivery updates, please call{' '}
+                    <span className="font-mono tabular-nums text-ink">+91 80 4123 5678</span>.
                   </p>
                 </div>
 

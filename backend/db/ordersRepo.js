@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { asc, desc, eq, inArray } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray } from 'drizzle-orm';
 import { db } from './index.js';
 import { cakes, orderItems, orders } from './schema.js';
 import { AppError, formatIndianPhone } from '../lib/phone.js';
@@ -176,16 +176,16 @@ export async function createOrderWithItems({
   }
 }
 
-export async function confirmOrderPayment(orderCode) {
+export async function confirmOrderPayment(orderCode, customerPhone) {
   try {
     const [existing] = await db
       .select()
       .from(orders)
-      .where(eq(orders.orderCode, orderCode))
+      .where(and(eq(orders.orderCode, orderCode), eq(orders.customerPhone, customerPhone)))
       .limit(1);
 
     if (!existing) {
-      throw new AppError(`Order ${orderCode} was not found.`, 404);
+      throw new AppError(`Order ${orderCode} was not found for this mobile number.`, 404);
     }
 
     let orderRow = existing;
@@ -195,9 +195,20 @@ export async function confirmOrderPayment(orderCode) {
       const [updated] = await db
         .update(orders)
         .set({ status: 'PROCESSING', updatedAt: new Date() })
-        .where(eq(orders.id, existing.id))
+        .where(and(eq(orders.id, existing.id), eq(orders.status, 'PENDING_PAYMENT')))
         .returning();
-      orderRow = updated;
+
+      if (updated) {
+        orderRow = updated;
+      } else {
+        const [refetched] = await db
+          .select()
+          .from(orders)
+          .where(eq(orders.id, existing.id))
+          .limit(1);
+        orderRow = refetched ?? existing;
+        alreadyConfirmed = true;
+      }
     } else {
       alreadyConfirmed = true;
     }
@@ -222,7 +233,8 @@ export async function findOrdersByPhone(normalizedPhone) {
       .select()
       .from(orders)
       .where(eq(orders.customerPhone, normalizedPhone))
-      .orderBy(desc(orders.createdAt));
+      .orderBy(desc(orders.createdAt))
+      .limit(30);
 
     if (!matchedOrders.length) {
       return [];

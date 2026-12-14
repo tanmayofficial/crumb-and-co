@@ -8,7 +8,7 @@ cakesRouter.get('/', async (_req, res) => {
     const cakes = await listAvailableCakes();
     res.status(200).json({ cakes });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Failed to load cakes.';
-    res.status(500).json({ error: message });
+    console.error('[Cakes Route Error]', error);
+    res.status(500).json({ error: 'Unable to load the cake menu right now. Please try again later.' });
   }
 });

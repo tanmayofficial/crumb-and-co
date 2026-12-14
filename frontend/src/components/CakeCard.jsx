@@ -6,7 +6,7 @@ export function buildVariantKey(cakeId, weightLabel, styleLabel) {
   return `${cakeId}::${weightLabel}::${styleLabel}`;
 }
 
-export function CakeCard({ cake, cart, formatInr, onUpdateCart }) {
+export function CakeCard({ cake, cart, totalBagCount = 0, formatInr, onUpdateCart }) {
   const [weightIdx, setWeightIdx] = useState(0);
   const [styleIdx, setStyleIdx] = useState(0);
 
@@ -71,6 +71,7 @@ export function CakeCard({ cake, cart, formatInr, onUpdateCart }) {
                   <button
                     key={weight.label}
                     type="button"
+                    aria-pressed={isSelected}
                     onClick={() => setWeightIdx(idx)}
                     className={`px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
                       isSelected
@@ -95,6 +96,7 @@ export function CakeCard({ cake, cart, formatInr, onUpdateCart }) {
                   <button
                     key={style.label}
                     type="button"
+                    aria-pressed={isSelected}
                     onClick={() => setStyleIdx(idx)}
                     className={`px-2.5 py-1 text-[11px] font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
                       isSelected
@@ -148,9 +150,10 @@ export function CakeCard({ cake, cart, formatInr, onUpdateCart }) {
               </span>
               <button
                 type="button"
+                disabled={activeQty >= 20 || totalBagCount >= 25}
                 onClick={() => onUpdateCart(cake, selectedWeight, selectedStyle, 1)}
                 aria-label={`Add one more ${cake.name} (${selectedWeight.label}, ${selectedStyle.label})`}
-                className="w-7 h-7 rounded-full bg-rose text-white hover:bg-rose-hover flex items-center justify-center transition-colors cursor-pointer"
+                className="w-7 h-7 rounded-full bg-rose text-white hover:bg-rose-hover disabled:opacity-45 disabled:cursor-not-allowed flex items-center justify-center transition-colors cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" aria-hidden="true" />
               </button>

@@ -11,6 +11,7 @@ import {
   Search,
   Store,
   Truck,
+  X,
 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { apiRequest } from '../lib/api.js';
@@ -123,6 +124,7 @@ export function MyOrdersSection({
   highlightedOrderCode,
   lastOrderedPhone,
   onOpenQrForOrder,
+  onNavigate,
   onNotify,
 }) {
   const [phoneInput, setPhoneInput] = useState('');
@@ -187,18 +189,39 @@ export function MyOrdersSection({
   };
 
   const handleCopyOrderCode = async (orderCode) => {
+    let copied = false;
     try {
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(orderCode);
+        copied = true;
       }
     } catch {
-      // Clipboard API may be restricted in embedded preview
+      // Fall through to legacy textarea copy
     }
-    setCopiedCode(orderCode);
-    onNotify?.(`Copied order code ${orderCode}`);
-    window.setTimeout(() => {
-      setCopiedCode((current) => (current === orderCode ? '' : current));
-    }, 2000);
+    if (!copied) {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = orderCode;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        copied = document.execCommand('copy');
+        document.body.removeChild(textarea);
+      } catch {
+        copied = false;
+      }
+    }
+    if (copied) {
+      setCopiedCode(orderCode);
+      onNotify?.(`Copied order code ${orderCode}`);
+      window.setTimeout(() => {
+        setCopiedCode((current) => (current === orderCode ? '' : current));
+      }, 2000);
+    } else {
+      onNotify?.(`Order code: ${orderCode}`);
+    }
   };
 
   return (
@@ -245,8 +268,21 @@ export function MyOrdersSection({
                   if (error) setError('');
                 }}
                 placeholder="98765 43210"
-                className="w-full pr-4 py-3 text-sm font-mono tabular-nums bg-transparent text-ink placeholder:text-ink-muted/60 focus:outline-none"
+                className="w-full pr-2 py-3 text-sm font-mono tabular-nums bg-transparent text-ink placeholder:text-ink-muted/60 focus:outline-none"
               />
+              {phoneInput && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPhoneInput('');
+                    setError('');
+                  }}
+                  aria-label="Clear mobile number"
+                  className="pr-3 pl-1 py-2 text-ink-muted hover:text-ink cursor-pointer shrink-0"
+                >
+                  <X className="w-4 h-4" aria-hidden="true" />
+                </button>
+              )}
             </div>
 
             <button
@@ -428,23 +464,28 @@ export function MyOrdersSection({
                           fulfillmentType={order.fulfillmentType}
                         />
 
-                        {/* Fulfillment + Note Metadata */}
-                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-muted">
+                        {/* Fulfillment + Full Unwrapped Note / Delivery Address */}
+                        <div className="space-y-1.5 text-xs text-ink-muted">
                           <span className="inline-flex items-center gap-1.5 text-ink font-medium">
                             {order.fulfillmentType === 'DELIVERY' ? (
                               <>
-                                <Truck className="w-3.5 h-3.5 text-rose" aria-hidden="true" />
+                                <Truck className="w-3.5 h-3.5 text-rose shrink-0" aria-hidden="true" />
                                 <span>Local Delivery · Free</span>
                               </>
                             ) : (
                               <>
-                                <Store className="w-3.5 h-3.5 text-rose" aria-hidden="true" />
+                                <Store className="w-3.5 h-3.5 text-rose shrink-0" aria-hidden="true" />
                                 <span>Bakery Pickup · Free</span>
                               </>
                             )}
                           </span>
                           {order.note && (
-                            <span className="truncate max-w-full">Note: {order.note}</span>
+                            <p className="text-xs text-ink-muted leading-relaxed break-words">
+                              <span className="font-medium text-ink">
+                                {order.fulfillmentType === 'DELIVERY' ? 'Address & Note: ' : 'Note: '}
+                              </span>
+                              {order.note}
+                            </p>
                           )}
                         </div>
 
@@ -514,6 +555,19 @@ export function MyOrdersSection({
                   );
                 })}
               </div>
+
+              {onNavigate && (
+                <div className="pt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted border-t border-hairline/70">
+                  <span>Need to edit a fresh order within 30 minutes or ask about delivery?</span>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('/contact')}
+                    className="font-semibold text-rose hover:text-rose-hover underline underline-offset-4 cursor-pointer whitespace-nowrap"
+                  >
+                    Contact Kitchen Desk
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </div>

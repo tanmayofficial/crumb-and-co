@@ -25,10 +25,12 @@ export function OrderDrawer({
   onClose,
   bagItems,
   subtotalInr,
+  defaultPhone = '',
   onQuantityDelta,
   onClearBag,
   onBrowseMenu,
   onOrderPlaced,
+  onNavigate,
 }) {
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
@@ -37,6 +39,15 @@ export function OrderDrawer({
   const [fieldErrors, setFieldErrors] = useState({});
   const [submitError, setSubmitError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const totalBagQuantity = bagItems.reduce((sum, item) => sum + item.quantity, 0);
+
+  // Prefill returning customer's phone when opening the drawer if empty
+  useEffect(() => {
+    if (isOpen && !customerPhone && defaultPhone && isValidIndianPhone(defaultPhone)) {
+      setCustomerPhone(defaultPhone);
+    }
+  }, [isOpen, defaultPhone, customerPhone]);
 
   // Close drawer on Escape key and prevent background scroll while open
   useEffect(() => {
@@ -74,6 +85,10 @@ export function OrderDrawer({
 
     if (!isValidIndianPhone(customerPhone)) {
       errors.customerPhone = 'Enter a valid 10-digit Indian mobile number (starting with 6–9).';
+    }
+
+    if (fulfillmentType === 'DELIVERY' && note.trim().length < 10) {
+      errors.note = 'Please enter your full delivery address (at least 10 characters).';
     }
 
     if (bagItems.length === 0) {
@@ -230,9 +245,10 @@ export function OrderDrawer({
                       </span>
                       <button
                         type="button"
+                        disabled={item.quantity >= 20 || totalBagQuantity >= 25}
                         onClick={() => onQuantityDelta(item.key, 1)}
                         aria-label={`Increase quantity of ${item.name}`}
-                        className="w-7 h-7 rounded-full bg-rose text-white hover:bg-rose-hover flex items-center justify-center cursor-pointer"
+                        className="w-7 h-7 rounded-full bg-rose text-white hover:bg-rose-hover disabled:opacity-45 disabled:cursor-not-allowed flex items-center justify-center cursor-pointer"
                       >
                         <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
@@ -247,7 +263,13 @@ export function OrderDrawer({
                 <div className="grid grid-cols-2 gap-2 p-1 bg-surface-warm rounded-xl">
                   <button
                     type="button"
-                    onClick={() => setFulfillmentType('PICKUP')}
+                    aria-pressed={fulfillmentType === 'PICKUP'}
+                    onClick={() => {
+                      setFulfillmentType('PICKUP');
+                      if (fieldErrors.note) {
+                        setFieldErrors((prev) => ({ ...prev, note: undefined }));
+                      }
+                    }}
                     className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                       fulfillmentType === 'PICKUP'
                         ? 'bg-surface text-ink shadow-xs'
@@ -259,6 +281,7 @@ export function OrderDrawer({
                   </button>
                   <button
                     type="button"
+                    aria-pressed={fulfillmentType === 'DELIVERY'}
                     onClick={() => setFulfillmentType('DELIVERY')}
                     className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                       fulfillmentType === 'DELIVERY'
@@ -344,6 +367,11 @@ export function OrderDrawer({
                           ? 'Delivery Address & Cake Message'
                           : 'Pickup Time & Cake Message'}
                       </span>
+                      {fulfillmentType === 'DELIVERY' ? (
+                        <span className="text-rose font-medium">(Required)</span>
+                      ) : (
+                        <span className="font-normal text-ink-muted">(Optional)</span>
+                      )}
                     </label>
                     <span className="font-mono tabular-nums text-[11px] text-ink-muted">
                       {note.length}/300
@@ -353,15 +381,26 @@ export function OrderDrawer({
                     id="guest-note"
                     rows={3}
                     maxLength={300}
+                    required={fulfillmentType === 'DELIVERY'}
                     value={note}
-                    onChange={(e) => setNote(e.target.value)}
+                    onChange={(e) => {
+                      setNote(e.target.value);
+                      if (fieldErrors.note) {
+                        setFieldErrors((prev) => ({ ...prev, note: undefined }));
+                      }
+                    }}
                     placeholder={
                       fulfillmentType === 'DELIVERY'
                         ? 'Flat/house no., street, landmark, preferred slot, and optional cake inscription (e.g. Happy Birthday Aarav)...'
                         : 'Preferred pickup time (e.g. 6:30 PM today) and optional message to pipe on the cake...'
                     }
-                    className="w-full px-3.5 py-2.5 text-sm bg-surface border border-hairline rounded-xl text-ink placeholder:text-ink-muted/60 focus:outline-none focus:ring-2 focus:ring-rose/30 focus:border-rose resize-none"
+                    className={`w-full px-3.5 py-2.5 text-sm bg-surface border rounded-xl text-ink placeholder:text-ink-muted/60 focus:outline-none focus:ring-2 focus:ring-rose/30 focus:border-rose resize-none ${
+                      fieldErrors.note ? 'border-red-500' : 'border-hairline'
+                    }`}
                   />
+                  {fieldErrors.note && (
+                    <p className="mt-1 text-xs text-red-600">{fieldErrors.note}</p>
+                  )}
                 </div>
               </div>
             </div>
@@ -409,6 +448,34 @@ export function OrderDrawer({
                   <span>Place Order · {formatInr(subtotalInr)}</span>
                 )}
               </button>
+
+              {onNavigate && (
+                <p className="text-[11px] text-ink-muted text-center leading-relaxed">
+                  By placing an order, you agree to our{' '}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onNavigate('/terms');
+                    }}
+                    className="text-ink underline underline-offset-2 hover:text-rose cursor-pointer"
+                  >
+                    Terms
+                  </button>{' '}
+                  &amp;{' '}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onNavigate('/privacy');
+                    }}
+                    className="text-ink underline underline-offset-2 hover:text-rose cursor-pointer"
+                  >
+                    Privacy Policy
+                  </button>
+                  .
+                </p>
+              )}
             </div>
           </form>
         )}

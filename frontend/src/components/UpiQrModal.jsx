@@ -107,24 +107,47 @@ export function UpiQrModal({ order, onClose, onPaymentConfirmed, onPayLater, onN
     try {
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(text);
+        return true;
       }
     } catch {
-      // Clipboard API may be restricted in some embedded previews; still show feedback
+      // Fall through to legacy textarea copy
+    }
+    try {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(textarea);
+      return ok;
+    } catch {
+      return false;
     }
   };
 
   const handleCopyUpi = async () => {
-    await copyText(DEMO_UPI_ID);
-    setCopiedUpi(true);
-    onNotify?.(`Copied UPI ID ${DEMO_UPI_ID}`);
-    window.setTimeout(() => setCopiedUpi(false), 2000);
+    const copied = await copyText(DEMO_UPI_ID);
+    if (copied) {
+      setCopiedUpi(true);
+      onNotify?.(`Copied UPI ID ${DEMO_UPI_ID}`);
+      window.setTimeout(() => setCopiedUpi(false), 2000);
+    } else {
+      onNotify?.(`UPI ID: ${DEMO_UPI_ID}`);
+    }
   };
 
   const handleCopyCode = async () => {
-    await copyText(order.orderCode);
-    setCopiedCode(true);
-    onNotify?.(`Copied order code ${order.orderCode}`);
-    window.setTimeout(() => setCopiedCode(false), 2000);
+    const copied = await copyText(order.orderCode);
+    if (copied) {
+      setCopiedCode(true);
+      onNotify?.(`Copied order code ${order.orderCode}`);
+      window.setTimeout(() => setCopiedCode(false), 2000);
+    } else {
+      onNotify?.(`Order code: ${order.orderCode}`);
+    }
   };
 
   const handleConfirmPayment = async () => {
@@ -133,7 +156,10 @@ export function UpiQrModal({ order, onClose, onPaymentConfirmed, onPayLater, onN
     try {
       const data = await apiRequest(
         `/api/orders/${encodeURIComponent(order.orderCode)}/confirm-payment`,
-        { method: 'POST' }
+        {
+          method: 'POST',
+          body: JSON.stringify({ customerPhone: order.customerPhone }),
+        }
       );
       onPaymentConfirmed(data.order);
     } catch (err) {
@@ -161,7 +187,7 @@ export function UpiQrModal({ order, onClose, onPaymentConfirmed, onPayLater, onN
         className="fixed inset-0 bg-[#341F16]/55 backdrop-blur-[2px] cursor-pointer"
       />
 
-      <div className="relative z-10 w-full max-w-md bg-canvas border border-hairline rounded-3xl shadow-2xl overflow-hidden my-auto">
+      <div className="relative z-10 w-full max-w-md max-h-[calc(100vh-2rem)] overflow-y-auto bg-canvas border border-hairline rounded-3xl shadow-2xl my-auto">
         {/* Header */}
         <div className="px-6 py-5 bg-surface border-b border-hairline flex items-start justify-between gap-4">
           <div>

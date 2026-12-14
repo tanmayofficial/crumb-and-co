@@ -5,12 +5,15 @@ import {
   Gift,
   Heart,
   Leaf,
+  Menu,
   QrCode,
   RefreshCw,
+  Search,
   ShoppingBag,
   Sparkles,
   Star,
   Truck,
+  X,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CakeCard, buildVariantKey } from './components/CakeCard.jsx';
@@ -45,13 +48,53 @@ function normalizeRoutePath(pathname) {
 
 const CART_STORAGE_KEY = 'crumb_co_cart_v1';
 const LAST_PHONE_STORAGE_KEY = 'crumb_co_last_phone_v1';
+const MAX_ITEM_QTY = 20;
+const MAX_TOTAL_BAG_QTY = 25;
 
 function readStoredCart() {
   try {
     const raw = window.localStorage.getItem(CART_STORAGE_KEY);
     if (!raw) return {};
     const parsed = JSON.parse(raw);
-    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return {};
+    }
+    const sanitized = {};
+    let runningTotal = 0;
+    for (const [key, entry] of Object.entries(parsed)) {
+      if (!entry || typeof entry !== 'object') continue;
+      const cakeId = Number(entry.cakeId);
+      const unitPriceInr = Number(entry.unitPriceInr);
+      const rawQty = Number(entry.quantity);
+      if (
+        !Number.isInteger(cakeId) ||
+        cakeId <= 0 ||
+        !Number.isFinite(unitPriceInr) ||
+        unitPriceInr <= 0 ||
+        !Number.isInteger(rawQty) ||
+        rawQty <= 0 ||
+        typeof entry.name !== 'string' ||
+        typeof entry.weightLabel !== 'string' ||
+        typeof entry.styleLabel !== 'string'
+      ) {
+        continue;
+      }
+      const allowedQty = Math.min(rawQty, MAX_ITEM_QTY, MAX_TOTAL_BAG_QTY - runningTotal);
+      if (allowedQty <= 0) break;
+      runningTotal += allowedQty;
+      sanitized[key] = {
+        key,
+        cakeId,
+        name: entry.name,
+        imageUrl: typeof entry.imageUrl === 'string' ? entry.imageUrl : '',
+        weightLabel: entry.weightLabel,
+        serves: typeof entry.serves === 'string' ? entry.serves : '',
+        styleLabel: entry.styleLabel,
+        unitPriceInr,
+        quantity: allowedQty,
+      };
+    }
+    return sanitized;
   } catch {
     return {};
   }
@@ -155,8 +198,10 @@ export default function App() {
 
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedOccasion, setSelectedOccasion] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
   const [cart, setCart] = useState(() => readStoredCart());
   const [isBagOpen, setIsBagOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   // UPI QR Payment Modal + My Orders live handoff state
   const [paymentModalOrder, setPaymentModalOrder] = useState(null);
@@ -189,7 +234,19 @@ export default function App() {
 
   useEffect(() => {
     document.title = PAGE_TITLES[currentPath] || PAGE_TITLES['/'];
+    setIsMobileMenuOpen(false);
   }, [currentPath]);
+
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setIsMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isMobileMenuOpen]);
 
   useEffect(() => {
     const handlePopState = () => {
@@ -253,16 +310,66 @@ export default function App() {
     loadCakes();
   }, [loadCakes]);
 
+  // Reconcile stored cart items against authoritative live database catalog pricing & availability
+  useEffect(() => {
+    if (!cakes.length) return;
+    const cakeById = new Map(cakes.map((c) => [c.id, c]));
+    setCart((prev) => {
+      let changed = false;
+      const next = {};
+      for (const [key, item] of Object.entries(prev)) {
+        const liveCake = cakeById.get(item.cakeId);
+        if (!liveCake) {
+          changed = true;
+          continue;
+        }
+        const liveWeight = liveCake.weights.find((w) => w.label === item.weightLabel);
+        const liveStyle = liveCake.styles.find((s) => s.label === item.styleLabel);
+        if (!liveWeight || !liveStyle) {
+          changed = true;
+          continue;
+        }
+        const livePrice = Number(liveWeight.priceInr) + Number(liveStyle.priceDeltaInr ?? 0);
+        if (
+          livePrice !== item.unitPriceInr ||
+          liveCake.name !== item.name ||
+          liveCake.imageUrl !== item.imageUrl
+        ) {
+          changed = true;
+          next[key] = {
+            ...item,
+            name: liveCake.name,
+            imageUrl: liveCake.imageUrl,
+            serves: liveWeight.serves,
+            unitPriceInr: livePrice,
+          };
+        } else {
+          next[key] = item;
+        }
+      }
+      return changed ? next : prev;
+    });
+  }, [cakes]);
+
   const filteredCakes = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
     return cakes.filter((cake) => {
       const matchesCategory =
         selectedCategory === 'All' || cake.category === selectedCategory;
       const matchesOccasion =
         !selectedOccasion ||
         (Array.isArray(cake.occasions) && cake.occasions.includes(selectedOccasion));
-      return matchesCategory && matchesOccasion;
+      const matchesQuery =
+        !query ||
+        cake.name.toLowerCase().includes(query) ||
+        cake.flavor.toLowerCase().includes(query) ||
+        cake.category.toLowerCase().includes(query) ||
+        cake.description.toLowerCase().includes(query) ||
+        (Array.isArray(cake.styles) &&
+          cake.styles.some((s) => s.label.toLowerCase().includes(query)));
+      return matchesCategory && matchesOccasion && matchesQuery;
     });
-  }, [cakes, selectedCategory, selectedOccasion]);
+  }, [cakes, selectedCategory, selectedOccasion, searchQuery]);
 
   const bagItems = useMemo(() => Object.values(cart), [cart]);
 
@@ -279,6 +386,18 @@ export default function App() {
   const handleUpdateCart = (cake, weight, style, delta) => {
     const key = buildVariantKey(cake.id, weight.label, style.label);
     const unitPriceInr = Number(weight.priceInr) + Number(style.priceDeltaInr ?? 0);
+
+    if (delta > 0) {
+      const currentItemQty = cart[key]?.quantity ?? 0;
+      if (currentItemQty >= MAX_ITEM_QTY) {
+        showToast(`Maximum ${MAX_ITEM_QTY} per option — contact us for bulk orders`);
+        return;
+      }
+      if (totalCount >= MAX_TOTAL_BAG_QTY) {
+        showToast(`Guest bag limit is ${MAX_TOTAL_BAG_QTY} cakes — contact us for bulk orders`);
+        return;
+      }
+    }
 
     setCart((prev) => {
       const existing = prev[key];
@@ -300,7 +419,7 @@ export default function App() {
           serves: weight.serves,
           styleLabel: style.label,
           unitPriceInr,
-          quantity: nextQty,
+          quantity: Math.min(nextQty, MAX_ITEM_QTY),
         },
       };
     });
@@ -311,6 +430,18 @@ export default function App() {
   };
 
   const handleBagQuantityDelta = (key, delta) => {
+    if (delta > 0) {
+      const existing = cart[key];
+      if (existing && existing.quantity >= MAX_ITEM_QTY) {
+        showToast(`Maximum ${MAX_ITEM_QTY} per option — contact us for bulk orders`);
+        return;
+      }
+      if (totalCount >= MAX_TOTAL_BAG_QTY) {
+        showToast(`Guest bag limit is ${MAX_TOTAL_BAG_QTY} cakes — contact us for bulk orders`);
+        return;
+      }
+    }
+
     setCart((prev) => {
       const existing = prev[key];
       if (!existing) return prev;
@@ -323,7 +454,7 @@ export default function App() {
 
       return {
         ...prev,
-        [key]: { ...existing, quantity: nextQty },
+        [key]: { ...existing, quantity: Math.min(nextQty, MAX_ITEM_QTY) },
       };
     });
   };
@@ -479,16 +610,116 @@ export default function App() {
             </button>
           </nav>
 
-          <button
-            type="button"
-            onClick={() => setIsBagOpen(true)}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-rose hover:bg-rose-hover rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose"
-          >
-            <ShoppingBag className="w-4 h-4" aria-hidden="true" />
-            <span>Order Bag</span>
-            <span className="font-mono tabular-nums text-xs opacity-95">({totalCount})</span>
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                setIsMobileMenuOpen(false);
+                setIsBagOpen(true);
+              }}
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-rose hover:bg-rose-hover rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose"
+            >
+              <ShoppingBag className="w-4 h-4" aria-hidden="true" />
+              <span>Order Bag</span>
+              <span className="font-mono tabular-nums text-xs opacity-95">({totalCount})</span>
+            </button>
+
+            <button
+              type="button"
+              aria-expanded={isMobileMenuOpen}
+              aria-controls="mobile-primary-nav"
+              aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              onClick={() => setIsMobileMenuOpen((open) => !open)}
+              className="md:hidden w-10 h-10 rounded-full border border-hairline bg-surface hover:bg-surface-warm text-ink flex items-center justify-center transition-colors cursor-pointer shrink-0"
+            >
+              {isMobileMenuOpen ? (
+                <X className="w-5 h-5" aria-hidden="true" />
+              ) : (
+                <Menu className="w-5 h-5" aria-hidden="true" />
+              )}
+            </button>
+          </div>
         </div>
+
+        {/* Mobile Navigation Drawer */}
+        {isMobileMenuOpen && (
+          <nav
+            id="mobile-primary-nav"
+            aria-label="Mobile navigation"
+            className="md:hidden border-t border-hairline bg-surface px-6 py-4 space-y-1 shadow-sm"
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setIsMobileMenuOpen(false);
+                jumpToHomeSection('menu');
+              }}
+              className="block w-full text-left py-2.5 text-sm font-medium text-ink hover:text-rose transition-colors cursor-pointer"
+            >
+              Cakes Menu
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setIsMobileMenuOpen(false);
+                jumpToHomeSection('my-orders');
+              }}
+              className="block w-full text-left py-2.5 text-sm font-medium text-ink hover:text-rose transition-colors cursor-pointer"
+            >
+              My Orders
+            </button>
+            <a
+              href="/about"
+              onClick={(e) => {
+                e.preventDefault();
+                setIsMobileMenuOpen(false);
+                navigateTo('/about');
+              }}
+              className={`block py-2.5 text-sm font-medium transition-colors ${
+                currentPath === '/about' ? 'text-rose font-semibold' : 'text-ink hover:text-rose'
+              }`}
+            >
+              About Us
+            </a>
+            <a
+              href="/contact"
+              onClick={(e) => {
+                e.preventDefault();
+                setIsMobileMenuOpen(false);
+                navigateTo('/contact');
+              }}
+              className={`block py-2.5 text-sm font-medium transition-colors ${
+                currentPath === '/contact' ? 'text-rose font-semibold' : 'text-ink hover:text-rose'
+              }`}
+            >
+              Contact Us
+            </a>
+            <div className="pt-2.5 mt-2 border-t border-hairline flex items-center gap-5 text-xs text-ink-muted">
+              <a
+                href="/terms"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setIsMobileMenuOpen(false);
+                  navigateTo('/terms');
+                }}
+                className="hover:text-ink transition-colors"
+              >
+                Terms &amp; Conditions
+              </a>
+              <a
+                href="/privacy"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setIsMobileMenuOpen(false);
+                  navigateTo('/privacy');
+                }}
+                className="hover:text-ink transition-colors"
+              >
+                Privacy Policy
+              </a>
+            </div>
+          </nav>
+        )}
       </header>
 
       <main id="top" className="flex-1">
@@ -496,6 +727,7 @@ export default function App() {
           <AboutPage onNavigate={navigateTo} onJumpToSection={jumpToHomeSection} />
         ) : currentPath === '/contact' ? (
           <ContactPage
+            defaultPhone={lastOrderedPhone}
             onNavigate={navigateTo}
             onJumpToSection={jumpToHomeSection}
             onNotify={showToast}
@@ -615,25 +847,53 @@ export default function App() {
 
         {/* Live Database-Backed Cake Catalog */}
         <section id="menu" className="max-w-6xl mx-auto px-6 pt-20 pb-16">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-6">
             <div>
               <p className="text-xs font-semibold tracking-wider text-rose mb-2">
                 {isLoadingCakes
                   ? 'Fresh from Our Kitchen'
-                  : `Signature Collection · ${filteredCakes.length} Cakes Available`}
+                  : `Signature Collection · ${filteredCakes.length} Cake${filteredCakes.length === 1 ? '' : 's'} Available`}
               </p>
               <h2 className="text-3xl sm:text-4xl font-semibold text-ink">
                 Choose Your Cake &amp; Variation
               </h2>
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5 p-1 bg-surface-warm rounded-full self-start lg:self-auto">
+            <div className="relative w-full sm:w-72">
+              <Search
+                className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                aria-label="Search cakes by name, flavor, or Sugar-Free"
+                placeholder="Search Rasmalai, Truffle, Sugar-Free..."
+                className="w-full pl-10 pr-9 py-2.5 text-sm bg-surface border border-hairline rounded-full text-ink placeholder:text-ink-muted/65 focus:outline-none focus:ring-2 focus:ring-rose/30 focus:border-rose"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  aria-label="Clear cake search"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink cursor-pointer"
+                >
+                  <X className="w-4 h-4" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-4 mb-10">
+            <div className="flex flex-wrap items-center gap-1.5 p-1 bg-surface-warm rounded-full">
               {CATEGORIES.map((category) => {
                 const isActive = selectedCategory === category && !selectedOccasion;
                 return (
                   <button
                     key={category}
                     type="button"
+                    aria-pressed={isActive}
                     onClick={() => {
                       setSelectedCategory(category);
                       setSelectedOccasion(null);
@@ -701,6 +961,7 @@ export default function App() {
                 onClick={() => {
                   setSelectedCategory('All');
                   setSelectedOccasion(null);
+                  setSearchQuery('');
                 }}
                 className="px-5 py-2.5 text-xs font-semibold text-white bg-rose hover:bg-rose-hover rounded-full transition-colors cursor-pointer"
               >
@@ -714,6 +975,7 @@ export default function App() {
                   key={cake.id}
                   cake={cake}
                   cart={cart}
+                  totalBagCount={totalCount}
                   formatInr={formatInr}
                   onUpdateCart={handleUpdateCart}
                 />
@@ -744,6 +1006,7 @@ export default function App() {
                   <button
                     key={label}
                     type="button"
+                    aria-pressed={isSelected}
                     onClick={() => handleOccasionClick(label)}
                     className={`group flex flex-col items-center justify-center gap-3 p-5 rounded-2xl border transition-all duration-150 cursor-pointer ${
                       isSelected
@@ -773,6 +1036,7 @@ export default function App() {
           highlightedOrderCode={highlightedOrderCode}
           lastOrderedPhone={lastOrderedPhone}
           onOpenQrForOrder={(order) => setPaymentModalOrder(order)}
+          onNavigate={navigateTo}
           onNotify={showToast}
         />
 
@@ -902,6 +1166,7 @@ export default function App() {
         onClose={() => setIsBagOpen(false)}
         bagItems={bagItems}
         subtotalInr={subtotalInr}
+        defaultPhone={lastOrderedPhone}
         onQuantityDelta={handleBagQuantityDelta}
         onClearBag={() => setCart({})}
         onBrowseMenu={() => {
@@ -909,6 +1174,7 @@ export default function App() {
           jumpToHomeSection('menu');
         }}
         onOrderPlaced={handleOrderPlaced}
+        onNavigate={navigateTo}
       />
 
       {/* Static UPI QR Payment Confirmation Modal */}
