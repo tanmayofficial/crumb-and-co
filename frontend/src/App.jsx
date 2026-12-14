@@ -15,6 +15,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CakeCard, buildVariantKey } from './components/CakeCard.jsx';
 import { CakeImage } from './components/CakeImage.jsx';
+import { Footer } from './components/Footer.jsx';
 import { MyOrdersSection } from './components/MyOrdersSection.jsx';
 import { OrderDrawer } from './components/OrderDrawer.jsx';
 import { Toast } from './components/Toast.jsx';
@@ -22,6 +23,25 @@ import { UpiQrModal } from './components/UpiQrModal.jsx';
 import { HERO_CAKE_IMAGE, STORY_CAKE_IMAGE } from './data/previewCakes.js';
 import { apiRequest } from './lib/api.js';
 import { formatInr, isValidIndianPhone } from './lib/format.js';
+import { AboutPage } from './pages/AboutPage.jsx';
+import { ContactPage } from './pages/ContactPage.jsx';
+import { PrivacyPage } from './pages/PrivacyPage.jsx';
+import { TermsPage } from './pages/TermsPage.jsx';
+
+const VALID_ROUTES = new Set(['/', '/about', '/contact', '/terms', '/privacy']);
+
+const PAGE_TITLES = {
+  '/': 'Crumb & Co. — 100% Eggless Artisanal Cake Shop',
+  '/about': 'About Us — Crumb & Co. Eggless Patisserie',
+  '/contact': 'Contact Us — Crumb & Co. Eggless Patisserie',
+  '/terms': 'Terms & Conditions — Crumb & Co.',
+  '/privacy': 'Privacy Policy — Crumb & Co.',
+};
+
+function normalizeRoutePath(pathname) {
+  const cleaned = (pathname || '/').replace(/\/+$/, '') || '/';
+  return VALID_ROUTES.has(cleaned) ? cleaned : '/';
+}
 
 const CART_STORAGE_KEY = 'crumb_co_cart_v1';
 const LAST_PHONE_STORAGE_KEY = 'crumb_co_last_phone_v1';
@@ -126,6 +146,9 @@ function CakeGridSkeleton() {
 }
 
 export default function App() {
+  const [currentPath, setCurrentPath] = useState(() =>
+    normalizeRoutePath(window.location.pathname)
+  );
   const [cakes, setCakes] = useState([]);
   const [isLoadingCakes, setIsLoadingCakes] = useState(true);
   const [cakesError, setCakesError] = useState('');
@@ -162,6 +185,35 @@ export default function App() {
         window.clearTimeout(toastTimerRef.current);
       }
     };
+  }, []);
+
+  useEffect(() => {
+    document.title = PAGE_TITLES[currentPath] || PAGE_TITLES['/'];
+  }, [currentPath]);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      setCurrentPath(normalizeRoutePath(window.location.pathname));
+      const hash = window.location.hash.replace(/^#/, '');
+      if (hash) {
+        window.requestAnimationFrame(() => {
+          document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+    };
+
+    window.addEventListener('popstate', handlePopState);
+
+    const initialHash = window.location.hash.replace(/^#/, '');
+    if (initialHash) {
+      window.requestAnimationFrame(() => {
+        document.getElementById(initialHash)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+
+    return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
   useEffect(() => {
@@ -276,14 +328,46 @@ export default function App() {
     });
   };
 
-  const scrollTo = (id) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
-  };
+  const scrollTo = useCallback((id) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, []);
+
+  const navigateTo = useCallback((rawPath, hash = '') => {
+    const nextPath = normalizeRoutePath(rawPath);
+    const nextUrl = hash ? `${nextPath}#${hash}` : nextPath;
+
+    if (window.location.pathname !== nextPath || window.location.hash !== (hash ? `#${hash}` : '')) {
+      window.history.pushState({}, '', nextUrl);
+    }
+
+    setCurrentPath(nextPath);
+
+    if (hash) {
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, []);
+
+  const jumpToHomeSection = useCallback(
+    (sectionId) => {
+      if (currentPath !== '/') {
+        navigateTo('/', sectionId);
+        return;
+      }
+      scrollTo(sectionId);
+    },
+    [currentPath, navigateTo, scrollTo]
+  );
 
   const handleOccasionClick = (occasion) => {
     setSelectedCategory('All');
     setSelectedOccasion((prev) => (prev === occasion ? null : occasion));
-    scrollTo('menu');
+    jumpToHomeSection('menu');
   };
 
   const handleOrderPlaced = (order) => {
@@ -296,9 +380,7 @@ export default function App() {
     setAutoSearchPhone(phone);
     setAutoSearchNonce((n) => n + 1);
     setHighlightedOrderCode(highlightCode);
-    requestAnimationFrame(() => {
-      scrollTo('my-orders');
-    });
+    jumpToHomeSection('my-orders');
   };
 
   const handlePaymentConfirmed = (confirmedOrder) => {
@@ -321,10 +403,10 @@ export default function App() {
       <header className="sticky top-0 z-30 bg-canvas/95 backdrop-blur-md border-b border-hairline">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-8">
           <a
-            href="#top"
+            href="/"
             onClick={(e) => {
               e.preventDefault();
-              window.scrollTo({ top: 0, behavior: 'smooth' });
+              navigateTo('/');
             }}
             className="inline-flex items-center gap-2.5 font-display text-xl font-semibold tracking-tight text-ink whitespace-nowrap shrink-0"
           >
@@ -359,28 +441,38 @@ export default function App() {
           >
             <button
               type="button"
-              onClick={() => scrollTo('menu')}
+              onClick={() => jumpToHomeSection('menu')}
               className="hover:text-ink transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               Cakes
             </button>
-            <button
-              type="button"
-              onClick={() => scrollTo('occasions')}
-              className="hover:text-ink transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            <a
+              href="/about"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateTo('/about');
+              }}
+              className={`hover:text-ink transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                currentPath === '/about' ? 'text-ink font-semibold' : ''
+              }`}
             >
-              Occasions
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollTo('our-story')}
-              className="hover:text-ink transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              About Us
+            </a>
+            <a
+              href="/contact"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateTo('/contact');
+              }}
+              className={`hover:text-ink transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                currentPath === '/contact' ? 'text-ink font-semibold' : ''
+              }`}
             >
-              Our Story
-            </button>
+              Contact
+            </a>
             <button
               type="button"
-              onClick={() => scrollTo('my-orders')}
+              onClick={() => jumpToHomeSection('my-orders')}
               className="hover:text-ink transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               My Orders
@@ -400,6 +492,20 @@ export default function App() {
       </header>
 
       <main id="top" className="flex-1">
+        {currentPath === '/about' ? (
+          <AboutPage onNavigate={navigateTo} onJumpToSection={jumpToHomeSection} />
+        ) : currentPath === '/contact' ? (
+          <ContactPage
+            onNavigate={navigateTo}
+            onJumpToSection={jumpToHomeSection}
+            onNotify={showToast}
+          />
+        ) : currentPath === '/terms' ? (
+          <TermsPage onNavigate={navigateTo} />
+        ) : currentPath === '/privacy' ? (
+          <PrivacyPage onNavigate={navigateTo} />
+        ) : (
+          <>
         {/* Luminous Sunlit Patisserie Split Hero */}
         <section className="relative overflow-hidden bg-gradient-to-br from-[#FCF8F4] via-[#FDF3F1] to-[#F4E8E0] pb-16 lg:pb-24">
           <div className="max-w-6xl mx-auto px-6 pt-12 lg:pt-16">
@@ -725,7 +831,7 @@ export default function App() {
                   </div>
                 </div>
 
-                <div className="pt-2">
+                <div className="pt-2 flex flex-wrap items-center gap-4">
                   <button
                     type="button"
                     onClick={() => scrollTo('menu')}
@@ -733,6 +839,13 @@ export default function App() {
                   >
                     <span>Browse Celebration Cakes</span>
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => navigateTo('/about')}
+                    className="text-sm font-semibold text-cocoa hover:text-rose underline underline-offset-4 transition-colors cursor-pointer"
+                  >
+                    Read Our Full Story
                   </button>
                 </div>
               </div>
@@ -771,50 +884,17 @@ export default function App() {
             ))}
           </div>
         </section>
+          </>
+        )}
       </main>
 
-      {/* Rich Dark Chocolate Footer */}
-      <footer className="bg-cocoa-deep text-[#F5ECE4]">
-        <div className="max-w-6xl mx-auto px-6 py-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
-          <div>
-            <p className="font-display text-2xl font-semibold text-white mb-1">Crumb &amp; Co.</p>
-            <p className="text-xs text-[#D8C5B8]">
-              100% Eggless Bakery · Open Daily 9:30 AM – 9:30 PM IST · Free Pickup &amp; Local Delivery
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-6 text-xs text-[#E8D8CC]">
-            <button
-              type="button"
-              onClick={() => scrollTo('menu')}
-              className="hover:text-white transition-colors cursor-pointer"
-            >
-              Cakes
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollTo('occasions')}
-              className="hover:text-white transition-colors cursor-pointer"
-            >
-              Occasions
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollTo('my-orders')}
-              className="hover:text-white transition-colors cursor-pointer"
-            >
-              My Orders
-            </button>
-            <button
-              type="button"
-              onClick={() => setIsBagOpen(true)}
-              className="hover:text-white transition-colors cursor-pointer"
-            >
-              Order Bag
-            </button>
-          </div>
-        </div>
-      </footer>
+      {/* Rich Dark Chocolate Multi-Column Footer */}
+      <Footer
+        currentPath={currentPath}
+        onNavigate={navigateTo}
+        onJumpToSection={jumpToHomeSection}
+        onOpenBag={() => setIsBagOpen(true)}
+      />
 
       {/* Slide-Over Guest Checkout Order Drawer */}
       <OrderDrawer
@@ -826,7 +906,7 @@ export default function App() {
         onClearBag={() => setCart({})}
         onBrowseMenu={() => {
           setIsBagOpen(false);
-          scrollTo('menu');
+          jumpToHomeSection('menu');
         }}
         onOrderPlaced={handleOrderPlaced}
       />
